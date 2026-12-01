@@ -61,7 +61,7 @@ async function api(env, path) {
   const j = await r.json(); delete j.apikey; return j;
 }
 async function upcoming(env, ctx, cors) {
-  const cache = caches.default, key = new Request('https://crizo-cache/v3/upcoming');
+  const cache = caches.default, key = new Request('https://crizo-cache/v4/upcoming');
   const hit = await cache.match(key);
   if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { headers: h }); }
   const now = Date.now(), week = now + 7 * 864e5, out = [];
@@ -73,9 +73,10 @@ async function upcoming(env, ctx, cors) {
     add(await api(env, 'series?offset=0&search=' + encodeURIComponent(q)), q);
   const seen = new Set(), soon = now + 8 * 864e5;
   const pick = series.filter(x => x && x.id && !seen.has(x.id) && seen.add(x.id)).filter(bigSeries).filter(x => {
-    const st = Date.parse(x.startDate || '') || 0, e = Date.parse(x.endDate || '') || 0;
-    return (!e || e >= now - 864e5) && (!st || st <= soon);
-  }).slice(0, 6);
+    // the feed gives end dates without a year ("Jan 26"), so judge by the start date and let the fixture list decide
+    const st = Date.parse(x.startDate || '') || 0;
+    return !st || (st <= soon && st >= now - 150 * 864e5);
+  }).sort((a, b) => String(b.startDate).localeCompare(String(a.startDate))).slice(0, 8);
   for (const s of pick) {
     const j = await api(env, 'series_info?id=' + encodeURIComponent(s.id));
     const list = (j.data && j.data.matchList) || [];
@@ -85,7 +86,7 @@ async function upcoming(env, ctx, cors) {
     }
   }
   out.sort((a, b) => String(a.dateTimeGMT).localeCompare(String(b.dateTimeGMT)));
-  const body = JSON.stringify({ status: 'success', data: out, series: pick.map(x => x.name), looked: series.length, notes });
+  const body = JSON.stringify({ status: 'success', data: out, series: pick.map(x => x.name), looked: series.length, notes, sample: out.length ? undefined : series.slice(0, 40).map(x => [x.name, x.startDate, x.endDate, x.t20]) });
   const res = new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + (out.length || pick.length ? 43200 : 3600) } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return new Response(body, { headers: { 'Content-Type': 'application/json', ...cors } });
