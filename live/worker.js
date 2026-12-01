@@ -24,7 +24,8 @@ export default {
     else if (route === 'scorecard' && id) { path = 'match_scorecard?id=' + encodeURIComponent(id); ttl = TTL.scorecard; }
     else if (route === 'squad' && id) { path = 'match_squad?id=' + encodeURIComponent(id); ttl = TTL.squad; }
     else if (route === 'info' && id) { path = 'match_info?id=' + encodeURIComponent(id); ttl = TTL.info; }
-    else return json({ status: 'failure', reason: 'Use /live, /scorecard?id=, /squad?id= or /info?id=' }, cors, 404);
+    else if (route === 'upcoming') return upcoming(env, ctx, cors);
+    else return json({ status: 'failure', reason: 'Use /live, /upcoming, /scorecard?id=, /squad?id= or /info?id=' }, cors, 404);
 
     const cache = caches.default;
     const key = new Request('https://crizo-cache/v2/' + path);
@@ -43,3 +44,41 @@ export default {
   }
 };
 function json(o, cors, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json', ...cors } }); }
+
+// Upcoming big T20s in the next 7 days: finds the big series, then reads their fixture lists.
+// Cached for 12 hours, so it costs about 5 to 8 feed calls a day however many people look.
+const BIG = /Indian Premier League|\bIPL\b|Pakistan Super League|\bPSL\b|Big Bash|\bBBL\b|SA20|International League T20|ILT20|Caribbean Premier League|\bCPL\b|Major League Cricket|\bMLC\b|The Hundred|Bangladesh Premier League|\bBPL\b|Lanka Premier League|\bLPL\b|Super Smash|T20 World Cup|Asia Cup/i;
+const FULL = ['India','Pakistan','Australia','England','New Zealand','South Africa','Sri Lanka','Bangladesh','West Indies','Afghanistan','Ireland','Zimbabwe'];
+function bigSeries(x) {
+  const n = String(x.name || '');
+  if (/Women|U-?19|Under-?19|\bA\b|Lions|Emerging|Legends|Masters|Softball/i.test(n)) return false;
+  if (BIG.test(n)) return true;
+  const m = n.match(/^(.+?) tour of (.+?)(,|$)/i);
+  return !!(m && FULL.includes(m[1].trim()) && FULL.includes(m[2].trim()) && (+x.t20 > 0));
+}
+async function api(env, path) {
+  const r = await fetch(API + path + (path.includes('?') ? '&' : '?') + 'apikey=' + env.CRICAPI_KEY);
+  const j = await r.json(); delete j.apikey; return j;
+}
+async function upcoming(env, ctx, cors) {
+  const cache = caches.default, key = new Request('https://crizo-cache/v2/upcoming');
+  const hit = await cache.match(key);
+  if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { headers: h }); }
+  const now = Date.now(), week = now + 7 * 864e5, out = [];
+  let series = [];
+  for (const off of [0, 25]) { const j = await api(env, 'series?offset=' + off); if (j.status === 'success') series = series.concat(j.data || []); }
+  const pick = series.filter(bigSeries).filter(x => { const e = Date.parse(x.endDate || '') || 0; return !e || e >= now - 864e5; }).slice(0, 6);
+  for (const s of pick) {
+    const j = await api(env, 'series_info?id=' + encodeURIComponent(s.id));
+    const list = (j.data && j.data.matchList) || [];
+    for (const m of list) {
+      const t = Date.parse((m.dateTimeGMT || m.date || '') + (m.dateTimeGMT && !/Z$/.test(m.dateTimeGMT) ? 'Z' : '')) || 0;
+      if (t >= now - 6 * 36e5 && t <= week && !m.matchEnded) out.push({ ...m, series: s.name });
+    }
+  }
+  out.sort((a, b) => String(a.dateTimeGMT).localeCompare(String(b.dateTimeGMT)));
+  const body = JSON.stringify({ status: 'success', data: out, series: pick.map(x => x.name) });
+  const res = new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + (out.length || pick.length ? 43200 : 3600) } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return new Response(body, { headers: { 'Content-Type': 'application/json', ...cors } });
+}

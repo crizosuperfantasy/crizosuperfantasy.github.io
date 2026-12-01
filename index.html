@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796144721">
+<meta name="crizo-build" content="1796144882">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -437,7 +437,7 @@ table th{color:var(--mute)}
 <clipPath id="body"><path d="M22 3 L10 7 L1 19 L9 24 L14 18 L14 54 L46 54 L46 18 L51 24 L59 19 L50 7 L38 3 Q30 11 22 3 Z"/></clipPath>
 </defs></svg>
 <div class="top"><div class="in"><div class="brand"><b>Crizo <span>Super Fantasy</span></b><span class="acct" id="acct"></span></div>
-<nav id="nav"><button data-act="go" data-v="home">Home</button><button data-act="go" data-v="join">Mock PSL</button><button data-act="go" data-v="pick">Pick Team</button><button data-act="go" data-v="pts">Points</button><button data-act="go" data-v="lg">Live Cricket</button><button data-act="go" data-v="fix">Fixtures</button><button data-act="go" data-v="lb">Leaderboards</button><button data-act="go" data-v="prices">Player Data</button><button data-act="go" data-v="me">My Account</button></nav></div></div>
+<nav id="nav"><button data-act="go" data-v="home">Home</button><button data-act="go" data-v="join">Mock PSL</button><button data-act="go" data-v="pick">Pick Team</button><button data-act="go" data-v="pts">Points</button><button data-act="go" data-v="fix">Fixtures</button><button data-act="go" data-v="lb">Leaderboards</button><button data-act="go" data-v="prices">Player Data</button><button data-act="go" data-v="me">My Account</button></nav></div></div>
 <main id="app"></main>
 <div id="dlg" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -708,7 +708,7 @@ function render(){RK=null;syncVis();
   {const nm=(PROF[ME]&&PROF[ME].nick)||NAMES[ME]||'';acct.innerHTML=!DB&&window.CRIZO_AUTH&&!LOADING?'<button class="btn pri" data-act="gsign" style="padding:8px 14px">Sign in with Google</button>':DB&&ME?`<button class="me" data-act="go" data-v="me" aria-label="My account"><span class="av">${esc((nm||'?').trim().charAt(0).toUpperCase())}</span><span class="mn">${esc(nm||'My account')}</span></button>`:''}
   if(V.v==='land'&&!LOADING&&DB&&myProf()&&inLeague())V.v='home';
   if(V.v==='pick'&&!LOADING&&(!DB?!!window.CRIZO_AUTH||!!window.claude:!myProf()))V.v='land';
-  {const nv=document.getElementById('nav');let b=nv.querySelector('[data-v=org]');if(OWNER&&!b){b=document.createElement('button');b.dataset.act='go';b.dataset.v='org';b.textContent='League Data';nv.appendChild(b);b.classList.toggle('on',V.v==='org')}else if(!OWNER&&b)b.remove();let lb=nv.querySelector('[data-v=live]');if(OWNER&&!lb){lb=document.createElement('button');lb.dataset.act='go';lb.dataset.v='live';lb.textContent='Live feed';nv.appendChild(lb)}else if(!OWNER&&lb)lb.remove()}
+  {const nv=document.getElementById('nav');let b=nv.querySelector('[data-v=org]');if(OWNER&&!b){b=document.createElement('button');b.dataset.act='go';b.dataset.v='org';b.textContent='League Data';nv.appendChild(b);b.classList.toggle('on',V.v==='org')}else if(!OWNER&&b)b.remove();let lb=nv.querySelector('[data-v=live]');if(OWNER&&!lb){lb=document.createElement('button');lb.dataset.act='go';lb.dataset.v='live';lb.textContent='Live feed';nv.appendChild(lb)}else if(!OWNER&&lb)lb.remove();let lc=nv.querySelector('[data-v=lg]');if(OWNER&&!lc){lc=document.createElement('button');lc.dataset.act='go';lc.dataset.v='lg';lc.textContent='Live Cricket';nv.insertBefore(lc,nv.querySelector('[data-v=org]'))}else if(!OWNER&&lc)lc.remove()}
   const keepV=render._v===V.v,wy=scrollY,ks=[...document.querySelectorAll('#app .sel,#app .mstrip,#app .tblw')].map(e=>[e.scrollTop,e.scrollLeft]);render._v=V.v;
   app.innerHTML=({lg:vLg,live:vLive,pts:vPts,org:vOrg,land:vLand,home:(DB&&myProf()&&inLeague()?vDash:vHome),join:vJoin,pick:vPick,fix:vFix,lb:vLb,prices:vPrices,me:vMe})[V.v]();if(keepV){document.querySelectorAll('#app .sel,#app .mstrip,#app .tblw').forEach((e,i)=>{if(ks[i]){e.scrollTop=ks[i][0];e.scrollLeft=ks[i][1]}});if(Math.abs(scrollY-wy)>2)scrollTo(0,wy)}renderDlg();setTimeout(()=>{resultPopup()},0)}
 
@@ -1114,7 +1114,7 @@ const lgTeam=mid=>lgMine().find(t=>t.mid===mid);
 const lgMatch=mid=>(LG.list||[]).find(m=>m.id===mid)||(LG.card[mid]&&LG.card[mid].data)||null;
 const lgStarted=mid=>{const m=lgMatch(mid);return !!(m&&(m.matchStarted||m.matchEnded))};
 async function lgLoadList(force){if(LG.busy||(!force&&LG.list&&Date.now()-LG.at<180000))return;if(!liveUrl()){LG.err='';LG.list=[];render();return}LG.busy=true;
-  try{const j=await liveGet('live');LG.list=(j.data||[]).filter(bigMatch);LG.at=Date.now();LG.err=''}catch(e){LG.err=e.message}LG.busy=false;render()}
+  try{const j=await liveGet('live');let L=(j.data||[]).filter(bigMatch);try{const u=await liveGet('upcoming');const have=new Set(L.map(m=>m.id));(u.data||[]).filter(m=>!have.has(m.id)&&bigMatch(m)).forEach(m=>L.push(m))}catch(e){}LG.list=L;LG.at=Date.now();LG.err=''}catch(e){LG.err=e.message}LG.busy=false;render()}
 async function lgLoadSquad(mid){if(LG.sq[mid])return;try{const j=await liveGet('squad?id='+encodeURIComponent(mid));LG.sq[mid]=j.data||[]}catch(e){LG.sq[mid]=[];LG.err=e.message}render()}
 async function lgLoadCard(mid){try{const j=await liveGet('scorecard?id='+encodeURIComponent(mid));LG.card[mid]={data:j.data,at:Date.now()}}catch(e){LG.err=e.message}if(V.v==='lg')render()}
 function lgPoints(mid){const c=LG.card[mid];if(!c||!c.data)return null;const L=liveConvert(c.data),by={};L.forEach(x=>{by[x.id]=x;by['n:'+x.n.toLowerCase()]=x});return{L,by}}
@@ -1127,16 +1127,16 @@ function lgCard(m){const t=lgTeam(m.id),live=m.matchStarted&&!m.matchEnded,pts=l
   const st=live?'Live now':m.matchEnded?'Finished':'Coming up';
   return `<div class="mcard${t?' in':''}"><div class="mch"><b>${esc((m.teams||[]).join(' v '))}</b><span>${esc(st)}</span></div>
   <p class="mute" style="margin:6px 0">${esc(String(m.name||'').split(',').slice(1).join(',').trim())}</p>
-  <div class="mstat"><span>${esc(m.status||'')}</span>${t?`<span class="ok">Your team is in${pts&&m.matchStarted?`: ${fmt(lgScore(t,pts,lgSquad(m.id)))} pts`:''}</span>`:''}</div>
+  <div class="mstat"><span>${!m.matchStarted&&m.dateTimeGMT?esc(new Date(m.dateTimeGMT+(/Z$/.test(m.dateTimeGMT)?'':'Z')).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):esc(m.status||'')}</span>${t?`<span class="ok">Your team is in${pts&&m.matchStarted?`: ${fmt(lgScore(t,pts,lgSquad(m.id)))} pts`:''}</span>`:''}</div>
   <button class="btn ${t||m.matchStarted?'':'pri'}" data-act="lgopen" data-id="${esc(m.id)}">${m.matchStarted?(t?'Watch your points':'See live points'):(t?'Change team':'Pick team')}</button></div>`}
-function vLg(){
+function vLg(){if(!OWNER)return vHome();
   if(!liveUrl())return `<div class="panel"><h1>Live Cricket</h1><p class="mute">The organiser hasn't connected the live feed yet.</p></div>`;
   if(!LG.list)lgLoadList();
-  if(!V.lgm){const L=LG.list||[];const live=L.filter(m=>m.matchStarted&&!m.matchEnded),up=L.filter(m=>!m.matchStarted),done=L.filter(m=>m.matchEnded).slice(0,6);
+  if(!V.lgm){const L=LG.list||[];const live=L.filter(m=>m.matchStarted&&!m.matchEnded),up=L.filter(m=>!m.matchStarted).sort((a,b)=>String(a.dateTimeGMT).localeCompare(String(b.dateTimeGMT))),done=L.filter(m=>m.matchEnded).slice(0,6);
     const sec=(h,a,empty)=>`<h2 style="margin:18px 0 10px">${h}</h2>${a.length?`<div class="mgrid">${a.map(lgCard).join('')}</div>`:`<p class="mute">${empty}</p>`}`;
     return `<div class="panel"><div class="row"><h1>Live Cricket</h1><span class="sp"></span><button class="btn" data-act="lgref">Refresh</button></div>
     <p class="mute" style="margin:6px 0 0">Real T20 internationals and franchise matches. Pick an XI from the squads before the match starts, then watch your Crizo points move as it's played. This is a test league, separate from the Mock PSL table.</p>
-    ${LG.err?`<div class="notice">${esc(LG.err)}</div>`:''}${!LG.list?'<p class="mute">Loading matches…</p>':sec('Live now',live,'No big matches being played right now.')+sec('Coming up',up,'No big matches announced on the feed yet.')+sec('Recently finished',done,'Nothing finished recently.')}</div>`}
+    ${LG.err?`<div class="notice">${esc(LG.err)}</div>`:''}${!LG.list?'<p class="mute">Loading matches…</p>':sec('Live now',live,'No big matches being played right now.')+sec('Coming up in the next week',up,'No big T20s in the next week.')+sec('Recently finished',done,'Nothing finished recently.')}</div>`}
   const mid=V.lgm,m=lgMatch(mid)||{id:mid,teams:[],name:''},sq=lgSquad(mid),started=lgStarted(mid),pts=lgPoints(mid),mt=lgTeam(mid);
   if(!LG.sq[mid])lgLoadSquad(mid);
   const head=`<div class="row"><button class="btn" data-act="lgback">‹ All matches</button><span class="sp"></span>${started?'<button class="btn" data-act="lgcard">Refresh points</button>':''}</div>
@@ -1311,5 +1311,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796144721';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796144882';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
