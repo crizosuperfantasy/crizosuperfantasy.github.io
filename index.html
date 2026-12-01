@@ -687,7 +687,8 @@ function render(){RK=null;syncVis();
   if(V.v==='land'&&!LOADING&&DB&&myProf()&&inLeague())V.v='home';
   if(V.v==='pick'&&!LOADING&&(!DB?!!window.CRIZO_AUTH||!!window.claude:!myProf()))V.v='land';
   {const nv=document.getElementById('nav');let b=nv.querySelector('[data-v=org]');if(OWNER&&!b){b=document.createElement('button');b.dataset.act='go';b.dataset.v='org';b.textContent='League Data';nv.appendChild(b);b.classList.toggle('on',V.v==='org')}else if(!OWNER&&b)b.remove()}
-  app.innerHTML=({pts:vPts,org:vOrg,land:vLand,home:(DB&&myProf()&&inLeague()?vDash:vHome),join:vJoin,pick:vPick,fix:vFix,lb:vLb,prices:vPrices,me:vMe})[V.v]();renderDlg();setTimeout(()=>{resultPopup()},0)}
+  const keepV=render._v===V.v,wy=scrollY,ks=[...document.querySelectorAll('#app .sel,#app .mstrip,#app .tblw')].map(e=>[e.scrollTop,e.scrollLeft]);render._v=V.v;
+  app.innerHTML=({pts:vPts,org:vOrg,land:vLand,home:(DB&&myProf()&&inLeague()?vDash:vHome),join:vJoin,pick:vPick,fix:vFix,lb:vLb,prices:vPrices,me:vMe})[V.v]();if(keepV){document.querySelectorAll('#app .sel,#app .mstrip,#app .tblw').forEach((e,i)=>{if(ks[i]){e.scrollTop=ks[i][0];e.scrollLeft=ks[i][1]}});if(Math.abs(scrollY-wy)>2)scrollTo(0,wy)}renderDlg();setTimeout(()=>{resultPopup()},0)}
 
 function card(d,f,p,ro){
   const cap=d.c===p.id?'<span class="cap">C</span>':'';
