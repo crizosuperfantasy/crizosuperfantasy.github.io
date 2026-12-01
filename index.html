@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796147213">
+<meta name="crizo-build" content="1796148574">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -1185,7 +1185,7 @@ function lgLiveView(mid,m,sq,pts,mt){const c=LG.card[mid],d=c&&c.data;
     const lane=r=>{const ps=pl.filter(x=>(x.role||'BAT')===r);return ps.length?`<div class="lane">${ps.map(x=>{const v=lgP(pts,x),sc=v?v.pts*(x.id===mt.c?2:1):0;return `<button class="card lvc${fresh.has(x.id)?' pop':''}" data-act="lgpl" data-id="${esc(x.id)}"><span class="pz">${fmt(sc)} pts</span>${x.id===mt.c?'<span class="cap">C</span>':''}<span class="lva" style="background:${tcol(x.team)}">${esc(initials(x.name))}</span><span class="np"><span>${esc(sur(x.name))}</span><i>${v?(v.bat&&!v.out?'batting':v.bowled?`${v.w}/${v.rc}`:v.bat?`${v.r} (${v.b})`:'in the XI'):'not in yet'}</i></span></button>`}).join('')}</div>`:''};
     pitch=`<div class="frame"><div class="field">${RO.map(lane).join('')}</div></div>`}
   // match centre
-  let centre='';if(d){const inns=d.scorecard||[],cur=inns[inns.length-1];
+  let centre='';if(d){const inns=d.scorecard||[],ls=(d.score||[])[(d.score||[]).length-1],cur=(ls&&inns.find(i=>String(i.inning).toLowerCase()===String(ls.inning).toLowerCase()))||inns[inns.length-1];
     const bats=cur?(cur.batting||[]).filter(b=>/not out|batting/i.test(String(b['dismissal-text']||''))):[],bowl=cur&&(cur.bowling||[]).length?cur.bowling[cur.bowling.length-1]:null;
     centre=`<div class="lvbox"><div class="lvsc">${(d.score||[]).map(x=>`<div><span>${esc(String(x.inning||'').replace(/\s+Inning\s*\d+$/i,'').split(',').pop().trim())}</span><b>${x.r}/${x.w}</b><small>${x.o} ov</small></div>`).join('')}</div><p class="lvst">${esc(d.status||'')}</p>
     ${bats.length?`<div class="lvnow">${bats.map(b=>`<div><b>${esc((b.batsman||{}).name||'')}</b><span>${b.r} (${b.b})</span></div>`).join('')}${bowl?`<div class="bw"><b>${esc((bowl.bowler||{}).name||'')}</b><span>${bowl.w}/${bowl.r} (${bowl.o})</span></div>`:''}</div>`:''}
@@ -1351,5 +1351,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796147213';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796148574';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
