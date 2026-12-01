@@ -704,7 +704,7 @@ function vPick(){
   if(!V.draft.picks.length&&!V.draft.id&&myTeam(V.draft.no))V.draft=draftFor(V.draft.no);
   const d=V.draft,f=fx(d.no),{tc,sp}=cnt(d),left=BUDGET-sp,lk=locked(f.no);
   const ready=!lk&&d.picks.length===11&&d.c&&d.name.trim()&&CANWRITE;const saved=d.id&&myTeam(d.no);
-  const st=mstate(f.no),hint=lk?(st==='done'?'This match has a result.':st==='locked'?'Teams are locked for this match.':'This match isn\'t open yet.'):d.picks.length<11?'':!d.c?'Click a player to make him captain':!d.name.trim()?'Give this team a name':'';
+  const st=mstate(f.no),hint=lk?(st==='done'?'This match has a result.':st==='locked'?'Teams are locked for this match.':'This match isn\'t open yet.'):d.picks.length<11?'':!d.c?'Click a player to make him captain':'';
   const capP=d.c?P[d.c]:null;const myN=mine().teams.filter(t=>t.no===f.no).length;
   const listView=`<div class="panel" style="padding:8px 14px">${RO.map(r=>{const ps=d.picks.map(id=>P[id]).filter(p=>p.role===r);if(!ps.length)return'';
     return `<div class="grp">${ROLES[r][0]}<span class="h"><span>Price</span><span>TP</span><span></span></span></div>${ps.map(p=>`<div class="pr"><button class="i" data-act="pinfo" data-id="${p.id}" aria-label="About ${esc(p.name)}">i</button><span class="ms">${shirt(p.team)}</span><button class="nm" data-act="pcard" data-id="${p.id}">${esc(p.name)}${d.c===p.id?' (C)':''}<small>${p.team} v ${opp(p,f)}</small></button><span class="c1 num">${m(p.price)}</span><span class="c2 num">${totalPts(p.id)}</span><button class="ad on" data-act="pk" data-id="${p.id}" ${lk?'disabled':''} aria-label="Remove ${esc(p.name)}">×</button></div>`).join('')}`}).join('')||'<p class="mute">No players picked yet.</p>'}</div>`;
@@ -851,7 +851,6 @@ function joinForm(p){const fav=p?.fav||'';
     <fieldset class="favs"><legend>Team you support</legend>
     ${Object.keys(T).map(t=>`<label class="fav"><input type="radio" name="jf" value="${t}" ${fav===t?'checked':''}>${shirt(t)}<span>${esc(T[t].name)}</span></label>`).join('')}
     <label class="fav none"><input type="radio" name="jf" value="" ${fav?'':'checked'}><span>No team</span></label></fieldset>
-    ${p?'':`<label class="ck"><input type="checkbox" id="ja"> <span>I'll play fair: one account, and no changes after a match locks.</span></label>`}
     <p class="err" id="jerr" role="alert"></p>
     <div class="row"><button class="btn pri" type="submit"><span>${p?'Save details':'Join Mock PSL'}</span></button>${p?`<button class="btn" type="button" data-act="jcancel"><span>Cancel</span></button>`:''}</div>
     ${p?`<p class="mute leave">Want out? <button class="lnk" type="button" data-act="leave">Leave the league</button>. Your place goes to the next person waiting.</p>`:''}</form>`}
@@ -1019,7 +1018,7 @@ function simulate0(no){const f=fx(no),res={pts:{},line:{}};
 function saveEd(){if(!DB||!OWNER)return;const b={v:2,limit:EDITION.limit,mode:EDITION.mode,approved:[...EDITION.approved],removed:[...EDITION.removed],state:{...EDITION.state}};DB.doc('edition/main').set(b).catch(()=>flash('Could not save league settings.'))}
 document.addEventListener('submit',async ev=>{if(ev.target.id!=='joinf')return;ev.preventDefault();
   const n=document.getElementById('jn').value.trim(),t=document.getElementById('jt').value.trim(),f=(document.querySelector('input[name=jf]:checked')||{}).value||'',ag=document.getElementById('ja'),er=document.getElementById('jerr');
-  if(!n||!t){er.textContent='Add a manager name and a team name.';return}if(ag&&!ag.checked){er.textContent='Tick the fair-play box to send your request.';return}
+  if(!n||!t){er.textContent='Add a manager name and a team name.';return}
   if(!DB||!ME)return;const prev=PROF[ME];const body={nick:n.slice(0,40),team:t.slice(0,40),fav:f,at:prev&&prev.at||Date.now()};PROF[ME]=body;
   try{await DB.doc('players/'+ME).set(body);if(OWNER&&!EDITION.approved.includes(ME)){EDITION={...EDITION,approved:[...EDITION.approved,ME]};saveEd()}V.flash=null;V.editJoin=false;scrollTo(0,0);render()}
   catch(e){if(e&&e.code==='invalid_argument'){CANWRITE=false;render()}else er.textContent='Could not save just now. Try again in a moment.'}});
