@@ -396,6 +396,8 @@ table th{color:var(--mute)}
 .lsteps b{display:block;color:#fff;margin-bottom:2px}.lsteps span{color:var(--mute);font-size:14px}
 .ltab{width:100%;border-collapse:collapse;font-size:14px}.ltab td{padding:9px 0;border-bottom:1px solid #1A2540}.ltab td+td{padding-left:12px;text-align:right;font-weight:800;color:var(--g);white-space:nowrap}
 .ltab tr:last-child td{border:0}
+.cfm h2{margin:0 0 4px}.cfm .mute{margin:0 0 14px}
+.cfbox{border:1px solid #E8A33D;background:rgba(232,163,61,.12);border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.5}.cfbox b{display:block;margin-bottom:2px;color:#F5C26B}
 .ltab.mf td+td{color:var(--ink);font-weight:500;white-space:normal}
 .lfoot{margin:16px 0 6px;color:var(--mute);font-size:13.5px;text-align:center}
 @media(max-width:820px){.lhero{grid-template-columns:1fr;padding:24px 18px}.lgrid{grid-template-columns:1fr}.kits{grid-template-columns:repeat(4,1fr);gap:6px}.kit svg{width:44px;height:42px}.kit span{font-size:10.5px}}
@@ -991,6 +993,10 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     <div class="strip">${c('Total pts',fmt(st.tp))}${c('Form',st.form==null?'–':st.form.toFixed(1))}${c('EP next',st.ep==null?'–':st.ep.toFixed(1))}${c('Sel %',st.sel==null?'–':st.sel.toFixed(0))}</div>${st.next.length?`<p class="mute" style="margin:0 0 10px">Next: <span class="fdr">${st.next.map(x=>`<i class="d${x.d}" title="Match ${x.no}">${x.opp}</i>`).join('')}</span></p>`:''}
     ${hist.length?`<div class="mute" style="margin-bottom:6px"><b style="color:var(--ink)">${totalPts(p.id)} pts so far.</b> ${esc(hist.join('; '))}</div>`:''}</div></section>
     <div class="dact"><button class="btn" data-act="close">Close</button></div>`}
+  if(s.t==='cf'){const d=V.draft,f=fx(s.no),c=P[d.c];
+    inner=`<div class="cfm"><h2>Submit your team for match ${s.no}?</h2><p class="mute">${esc(T[f.h].name)} v ${esc(T[f.a].name)}. Captain: ${esc(c?c.name:'')}.</p>
+    <div class="cfbox"><b>This can't be changed.</b> In Mock PSL the match is played the moment you submit, and you go straight to your points. Your team is final after this.</div>
+    <div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="close">Keep editing</button><button class="btn pri" data-act="cfgo">Submit and play</button></div></div>`}
   if(s.t==='mp'){const r=RESULTS[s.no],p=P[s.id],t=myTeam(s.no),f=fx(s.no);if(!r||!p){V.dlg=null;return renderDlg()}
     const x=(r.st||{})[p.id],base=r.pts[p.id]||0,cap=t&&t.c===p.id,bonus=(r.bonus||{})[p.id]||0,ip=x?infParts({...r,no:s.no},p.id):null;
     const bat=x&&(x.b||x.r)?`<b>${x.r}${x.out?'':'*'}</b> off ${x.b} balls${x.b?`, strike rate ${(x.r/x.b*100).toFixed(1)}`:''}`:'Did not bat';
@@ -1010,7 +1016,7 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     ${me>=0?`<div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="sc"><b class="ok">${fmt(rows[me].s)}</b><small>Your points</small></div><div class="sc"><b class="ok">${me+1} of ${rows.length}</b><small>Your place</small></div></div>`:''}
     <div>${rows.map((x,i)=>`<div class="lbr" style="cursor:default"><span class="rk">${i+1}</span><span><b>${esc(mgrName(x))}</b><span class="mute" style="display:block">${esc(x.t)}, captain ${esc(sur(P[x.c]?.name||''))}</span></span><span class="pts num">${fmt(x.s)}</span></div>`).join('')}</div>
     <div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><button class="btn" data-act="golb" data-no="${no}">Full leaderboard</button>${nx?`<button class="btn pri" data-act="mgo" data-no="${nx}">Pick for match ${nx}</button>`:'<button class="btn" data-act="close">Close</button>'}</div>`}
-  if(s.t==='e'){const d=ENTRIES[s.uid],t=d&&(d.teams||[]).find(x=>x.id===s.id);if(!t){V.dlg=null;return renderDlg()}const f=fx(t.no),own=s.uid===myId(),sc=tscore(t);
+  if(s.t==='e'){const d=ENTRIES[s.uid],t=d&&(d.teams||[]).find(x=>x.id===s.id);if(!t||(DB&&s.uid!==myId()&&!RESULTS[t.no])){V.dlg=null;return renderDlg()}const f=fx(t.no),own=s.uid===myId(),sc=tscore(t);
     inner=`<div class="row"><div class="sp"><h2>${esc(t.name)}</h2><div class="mute">${esc(mgrName({...t,uid:s.uid,nick:d.nick}))}. Match ${f.no}, ${f.h} v ${f.a}. ${m(t.picks.reduce((a,id)=>a+(P[id]?.price||0),0))} spent</div></div>${sc!=null?`<div class="pts">${fmt(sc)} pts</div>`:''}</div>
     <div style="margin-top:10px">${field({...t},f,1)}</div>
     ${own?`<div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="edite" data-id="${esc(t.id)}" ${locked(t.no)?'disabled':''}>Edit</button></div>`:''}
@@ -1092,10 +1098,11 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
   else if(a==='cap'){const k=el.dataset.k,o=k==='c'?'vc':'c';d[k]=id;if(d[o]===id)d[o]=null;V.dlg=null}
   else if(a==='auto'){if(!auto(d))V.flash='Could not complete a team from these picks. Try Reset.'}
   else if(a==='reset')return arm(el,()=>{V.draft={...blank(d.no),id:d.id,name:d.name};render()});
-  else if(a==='savee'){if(locked(d.no))return;return arm(el,()=>{const doc=mine();const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),no:d.no,name:d.name.trim().slice(0,40),picks:d.picks.slice(),c:d.c,vc:null,at:Date.now()};
+  else if(a==='savee'){if(locked(d.no))return;V.dlg={t:'cf',no:d.no}}
+  else if(a==='cfgo'){if(locked(d.no)||d.picks.length!==11||!d.c)return;{const doc=mine();const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),no:d.no,name:d.name.trim().slice(0,40),picks:d.picks.slice(),c:d.c,vc:null,at:Date.now()};
     doc.teams=[...doc.teams.filter(x=>x.no!==d.no),t];persist().then(()=>{});
     if(!RALL[d.no]){const r=simulate(d.no,0);r.auto=true;RALL[d.no]={...r,local:true};if(DB){const {local,...body}=RALL[d.no];DB.doc('results/m'+d.no).set(body).catch(()=>{})}}
-    markSeen(d.no);V.ptsno=d.no;V.v='pts';V.dlg=null;V.flash=null;V.savedNext=null;scrollTo(0,0);render()})}
+    markSeen(d.no);V.ptsno=d.no;V.v='pts';V.dlg=null;V.flash=null;V.savedNext=null;scrollTo(0,0)}}
   else if(a==='viewe')V.dlg={t:'e',uid:el.dataset.uid,id};
   else if(a==='edite'||a==='dupe'){const t=mine().teams.find(x=>x.id===id);V.draft={no:t.no,id:a==='edite'?t.id:null,picks:t.picks.slice(),c:t.c,vc:t.vc,name:a==='edite'?t.name:(t.name+' II').slice(0,40)};V.v='pick';V.dlg=null;scrollTo(0,0)}
   else if(a==='dele'&&false)return arm(el,()=>{const doc=mine();doc.teams=doc.teams.filter(x=>x.id!==id);persist();V.dlg=null;render()});
