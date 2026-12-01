@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.token.email in ['qasimabbasakhtar@gmail.com']; }
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid)); }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow write: if isOwner() || (signedIn() && request.auth.uid == uid);
+    }
+    match /entries/{uid} {
+      allow read: if true;
+      allow write: if isOwner() || (signedIn() && request.auth.uid == uid);
+    }
+    match /results/{id} {
+      allow read: if true;
+      allow write: if isOwner() || isMember();
+    }
+    match /edition/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+  }
+}
