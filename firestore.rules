@@ -15,7 +15,8 @@ service cloud.firestore {
     }
     match /results/{id} {
       allow read: if true;
-      allow write: if isOwner() || isMember();
+      allow create: if isOwner() || isMember();
+      allow update, delete: if false;
     }
     match /edition/{id} {
       allow read: if true;

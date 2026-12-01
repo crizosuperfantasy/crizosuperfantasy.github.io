@@ -744,8 +744,8 @@ function vLb(){
   else{const rows=overall();
     body=`<p class="mute">Each manager's best team in every match with a result, added up.</p>${rows.map((x,i)=>`<div class="lbr" style="cursor:default"><span class="rk">${i+1}</span><span><b>${esc(mgrName({uid:x.uid,nick:x.nick}))}</b><span class="mute" style="display:block">${x.n} match${x.n>1?'es':''} scored</span></span><span class="pts num">${fmt(x.tot)}</span></div>`).join('')||'<p class="mute">No results yet.</p>'}`}
   return `<div class="panel"><h1>Leaderboards</h1><div class="tabs2"><button class="${tab==='match'?'on':''}" data-act="lbtab" data-v="match">By match</button><button class="${tab==='overall'?'on':''}" data-act="lbtab" data-v="overall">Overall</button></div>${body}</div>`}
-function adminBox(no){const r=RESULTS[no];return `<div class="admin"><b>Match admin</b> <span class="mute">Only you can see this.</span><p class="mute" style="margin:4px 0 8px">Until real scorecards are wired in, you can simulate this match. It locks teams and scores every leaderboard.</p>
-  <div class="row"><button class="btn pri" data-act="sim" data-no="${no}">${r?'Re-simulate':'Simulate result'}</button>${r?`<button class="btn dng" data-act="clr" data-no="${no}">Clear result</button>`:''}</div></div>`}
+function adminBox(no){if(RESULTS[no])return '';return `<div class="admin"><b>Match admin</b> <span class="mute">Only you can see this.</span><p class="mute" style="margin:4px 0 8px">This match plays by itself once every manager is in. If someone is holding things up, you can play it now: teams lock and it is scored as it stands. Once played, a result can't be changed.</p>
+  <div class="row"><button class="btn pri" data-act="sim" data-no="${no}">Play this match now</button></div></div>`}
 
 const COLS={
   overview:[['price','Price','Current price',p=>p.price,v=>m(v)],['tp','TP','Total points this season'],['ppm','PPM','Points per match played'],['last','Last','Points in his team\'s last match'],['form','Form','Average points over his team\'s last 3 matches'],['vform','Value','Form per Rs 1m of price'],['ep','EP next','Expected points in his next match'],['next','Next 3','Next three opponents, coloured by how strong they are'],['sel','Sel %','Share of teams for the current match that picked him'],['xi','XI %','Share of his team\'s matches he played']],
@@ -823,7 +823,7 @@ function vHome(){
 function adminHome(){
   const R=roster(),full=R.inn.length>=EDITION.limit,q=(V.aq||'').trim().toLowerCase(),gone=EDITION.removed.filter(u=>PROF[u]);
   const nextFx=FX.filter(f=>mstate(f.no)!=='done').slice(0,6);
-  const act=f=>{const st=mstate(f.no);return st==='upcoming'?`<button class="btn sm" data-act="mset" data-no="${f.no}" data-v="open"><span>Open</span></button>`:st==='open'?`<button class="btn sm" data-act="mset" data-no="${f.no}" data-v="locked"><span>Lock</span></button>`:st==='locked'?`<button class="btn sm pri" data-act="sim" data-no="${f.no}"><span>Simulate result</span></button><button class="btn sm" data-act="mset" data-no="${f.no}" data-v="open"><span>Reopen</span></button>`:''};
+  const act=f=>{const st=mstate(f.no);return st==='open'||st==='locked'?`<button class="btn sm pri" data-act="sim" data-no="${f.no}"><span>Play now</span></button>`:''};
   const who=u=>{const p=PROF[u]||{};return `<span class="nm" style="cursor:default">${esc(p.nick||NAMES[u]||'A player')}<small>${esc(p.team||'')}${p.fav&&T[p.fav]?', supports '+esc(T[p.fav].name):''}</small></span>`};
   const hit=u=>{if(!q)return true;const p=PROF[u]||{};return ((p.nick||'')+' '+(p.team||'')+' '+(NAMES[u]||'')).toLowerCase().includes(q)};
   const inn=R.inn.filter(hit),wait=R.wait.filter(hit),appr=EDITION.mode==='approval';
@@ -1061,8 +1061,8 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
   else if(a==='decl')return arm(el,()=>{const u=el.dataset.uid;delete PROF[u];if(DB)DB.doc('players/'+u).delete().catch(()=>{});render()});
   else if(a==='mset'){const no=+el.dataset.no,v=el.dataset.v;EDITION={...EDITION,state:{...EDITION.state,[no]:v}};saveEd()}
   else if(a==='saveme'){const doc=mine();doc.nick=(document.getElementById('nick').value||'').trim().slice(0,40);doc.fav=document.getElementById('fav').value;persist().then(()=>{V.flash=null});V.flash='Profile saved.'}
-  else if(a==='sim'){if(!OWNER||!DB)return;const no=+el.dataset.no,r=simulate(no,Date.now()&0xffff);RESULTS[no]=r;EDITION={...EDITION,state:{...EDITION.state,[no]:'done'}};saveEd();if(DB)DB.doc('results/m'+no).set(r).catch(()=>flash('Could not save the result.'))}
-  else if(a==='clr')return arm(el,()=>{const no=+el.dataset.no;delete RESULTS[no];if(DB)DB.doc('results/m'+no).delete().catch(()=>{});render()});
+  else if(a==='sim'){if(!OWNER||!DB)return;const no=+el.dataset.no;if(RESULTS[no])return;if(nextNo()!==no){flash(`Matches play in order. Match ${nextNo()} has to be played first.`);return}const r=simulate(no,Date.now()&0xffff);RESULTS[no]=r;EDITION={...EDITION,state:{...EDITION.state,[no]:'done'}};saveEd();if(DB)DB.doc('results/m'+no).set(r).catch(()=>flash('Could not save the result.'))}
+  else if(a==='clr'&&false)return arm(el,()=>{const no=+el.dataset.no;delete RESULTS[no];if(DB)DB.doc('results/m'+no).delete().catch(()=>{});render()});
   render()});
 document.addEventListener('input',ev=>{const el=ev.target,d=V.draft;
   if(el.id==='tn'){d.name=el.value;const ok=!locked(d.no)&&d.picks.length===11&&d.c&&d.name.trim()&&CANWRITE;const b=document.querySelector('[data-act=savee]');if(b)b.disabled=!ok;const h=document.getElementById('hint');if(h&&d.picks.length===11&&d.c&&d.vc)h.textContent=ok?'':'Give this team a name'}
