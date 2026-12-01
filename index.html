@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796161044">
+<meta name="crizo-build" content="1796161792">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -499,6 +499,14 @@ table th{color:var(--mute)}
 .fp-hero.ph .fp-id{padding:48px 0 22px}
 .fp-hero.ph .fp-back{left:auto;right:14px}
 @media(max-width:560px){.fp-hero.ph{min-height:236px}.fp-hero.ph .fp-photo{max-height:196px}.fp-hero.ph:before{font-size:130px}}
+
+/* clean light hero (FPL-like): team-colour wedge, light card, natural photo */
+.fp-hero.ph{background:linear-gradient(104deg,color-mix(in srgb,var(--c1) 58%,#000) 0 46%,var(--c2) 46% 48.5%,#f4f5f7 48.5%)!important;grid-template-columns:53% 1fr!important}
+.fp-hero.ph:before,.fp-hero.ph:after{display:none}
+.fp-hero.ph .fp-id{color:#12141c;text-shadow:none;padding-left:14px}
+.fp-hero.ph .fp-id b,.fp-hero.ph .fp-id .tm{color:#5a6070}
+.fp-hero.ph .fp-photo{filter:none;height:94%!important;max-height:none!important;max-width:none!important;width:auto!important}.fp-hero.ph .fp-shirt{overflow:visible;margin-top:10px!important}.fp-hero.ph .fp-id{padding-left:18px!important}
+.fp-hero.ph .fp-back{background:#12141c14;color:#12141c}
 </style>
 </head>
 <body>
@@ -626,7 +634,7 @@ const TCOL={PZ:'#F5C518',HK:'#E8A33D',LQ:'#3FD37A',KK:'#4F8DF7',IU:'#E2554B',MS:
 const initials=n=>n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const PHOTOS=new Set(["Aamir Jamal", "Aaron Hardie", "Abbas Afridi", "Abdul Samad", "Abdul Subhan", "Abdullah Fazal", "Abdullah Shafique", "Abrar Ahmed", "Adam Zampa", "Ahmed Daniyal", "Ahmed Hussain", "Akif Javed", "Ali Raza", "Alzarri Joseph", "Amad Butt", "Andries Gous", "Aqib Ilyas", "Arafat Minhas", "Ashton Turner", "Asif Afridi", "Asif Ali", "Asif Mehmood", "Azam Khan", "Babar Azam", "Ben McDermott", "Bismillah Khan", "Brett Hampton", "Chris Green", "Cole McConchie", "Daniel Sams", "Daryl Mitchell", "David Warner", "Delano Potgieter", "Devon Conway", "Dian Forrester", "Dinesh Chandimal", "Dipendra Singh Airee", "Dunith Wellalage", "Faheem Ashraf", "Faisal Akram", "Fakhar Zaman", "Haider Ali", "Hammad Azam", "Haris Rauf", "Hasan Nawaz", "Haseebullah Khan", "Hassan Ali", "Hassan Khan", "Hunain Shah", "Iftikhar Ahmed", "Ihsanullah", "Imad Wasim", "Irfan Khan Niazi", "Jahandad Khan", "Jason Roy", "Josh Philippe", "Kamran Ghulam", "Khalid Usman", "Khan Zaib", "Khawaja Nafay", "Khurram Shahzad", "Khushdil Shah", "Khuzaima Bin Tanveer", "Kusal Mendis", "Kusal Perera", "Lachlan Shaw", "Maaz Sadaqat", "Maheesh Theekshana", "Mark Chapman", "Marnus Labuschagne", "Mehran Mumtaz", "Michael Bracewell", "Mir Hamza", "Mir Hamza Sajjad", "Mirza Tahir Baig", "Moeen Ali", "Mohammad Ali", "Mohammad Amir", "Mohammad Amir Khan", "Mohammad Basit", "Mohammad Faiq", "Mohammad Farooq", "Mohammad Hamza Sohail", "Mohammad Haris", "Mohammad Hasnain", "Mohammad Nawaz", "Mohammad Rizwan", "Mohammad Wasim Jr", "Mohsin Riaz", "Momin Qamar", "Muhammad Awais Zafar", "Muhammad Ismail", "Mustafizur Rahman", "Nahid Rana", "Naseem Shah", "Nisar Ahmed", "Peter Siddle", "Richard Gleeson", "Rilee Rossouw", "Riley Meredith", "Rishad Hossain", "Rizwan Mehmood", "Rizwanullah", "Saad Ali", "Saad Baig", "Saad Masood", "Sahibzada Farhan", "Saim Ayub", "Salman Ali Agha", "Salman Irshad", "Salman Mirza", "Sam Billings", "Sameen Gul", "Sameer Minhas", "Samuel Harper", "Saqib Khan", "Saud Shakeel", "Shadab Khan", "Shaheen Shah Afridi", "Shahid Aziz", "Shahzaib Khan", "Shamyl Hussain", "Shan Masood", "Sharjeel Khan", "Shayan Jahangir", "Sikandar Raza", "Steve Smith", "Sufiyan Muqeem", "Tabraiz Shamsi", "Tayyab Arif", "Tayyab Tahir", "Tom Curran", "Ubaid Shah", "Usama Mir", "Usman Khan", "Usman Tariq", "Yasir Khan"]);
 const phSlug=n=>String(n).toLowerCase().replace(/ /g,'-');
-const heroPic=(name,tm,live)=>!live&&PHOTOS.has(name)?`<img class="fp-photo" src="img/h/${phSlug(name)}.webp" alt="">`:shirt(tm);
+const heroPic=(name,tm,live)=>!live&&PHOTOS.has(name)?`<img class="fp-photo" src="img/c/${phSlug(name)}.webp" alt="">`:shirt(tm);
 const avatar=(n,t,big)=>PHOTOS.has(n)&&!String(t).startsWith('L:')?`<img class="pav ph${big?' big':''}" src="img/p/${phSlug(n)}-f.webp" alt="" style="background:${TCOL[t]||'#8B96AD'}">`:`<span class="pav${big?' big':''}" style="background:${TCOL[t]||'#8B96AD'}" aria-hidden="true">${esc(initials(n))}</span>`;
 let _S26=null;
 function s26(){if(_S26)return _S26;const tm={};PSL26.M.forEach(m=>{tm[m[1]]=(tm[m[1]]||0)+1;tm[m[2]]=(tm[m[2]]||0)+1});
@@ -1494,5 +1502,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796161044';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796161792';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
