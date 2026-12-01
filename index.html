@@ -707,6 +707,7 @@ function selPanel(f,d){
 
 function vPick(){
   if(DB&&!inLeague())return vGate();
+  if(V.pickWait){const all=FX.every(f=>myTeam(f.no)),up=FX.find(f=>!myTeam(f.no));return `<div class="panel"><h1>Pick Team</h1><p class="mute" style="margin:8px 0 14px">${all?"You've played every match of Mock PSL. Your points and the final table are on the Points and Leaderboards pages.":`You're all caught up. ${up?`Match ${up.no}, ${esc(T[up.h].name)} v ${esc(T[up.a].name)}, opens soon.`:'The next match opens soon.'} Check back then to pick your XI.`}</p><div class="row"><button class="btn pri" data-act="go" data-v="pts">See your points</button><button class="btn" data-act="go" data-v="fix">Fixtures</button></div></div>`}
   if(RESULTS[V.draft.no]&&myTeam(V.draft.no)){V.ptsno=V.draft.no;return vPts()}
   if(!V.draft.picks.length&&!V.draft.id&&myTeam(V.draft.no))V.draft=draftFor(V.draft.no);
   const d=V.draft,f=fx(d.no),{tc,sp}=cnt(d),left=BUDGET-sp,lk=locked(f.no);
@@ -1084,8 +1085,8 @@ function auto(d){const f=fx(d.no),pool=[f.h,f.a].flatMap(t=>Object.values(P).fil
     if(t.picks.length===11){d.picks=t.picks;const by=d.picks.map(id=>P[id]).sort((a,b)=>b.price-a.price);if(!d.picks.includes(d.c))d.c=by[0].id;d.vc=null;return true}}return false}
 let armed=null;function arm(el,fn){if(armed===el){armed=null;fn();return}armed=el;el.dataset.t=el.textContent;el.textContent='Tap again to confirm';setTimeout(()=>{if(armed===el){armed=null;el.textContent=el.dataset.t}},3000)}
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id,d=V.draft;V.flash=null;if(a==='gsign'){window.CRIZO_AUTH&&CRIZO_AUTH.signIn();return}if(a==='gout'){window.CRIZO_AUTH&&CRIZO_AUTH.signOut();return}V.savedNext=null;if(a==='csv'){if(OWNER)downloadCSV();return}if(a==='rmgr'){if(!OWNER||!DB)return;const u=el.dataset.uid;return arm(el,()=>{Promise.all([DB.doc('players/'+u).delete(),DB.doc('entries/'+u).delete()]).then(()=>flash('Removed from the league, with all their teams.')).catch(()=>flash('Could not remove them just now.'))})}
-  if(a==='go'){V.v=el.dataset.v;scrollTo(0,0)}
-  else if(a==='mgo'){const no=+el.dataset.no;if(!fx(no))return;V.draft=draftFor(no);V.f={by:'ALL',sort:'price',max:'',q:''};V.v='pick';V.dlg=null;scrollTo(0,0)}
+  if(a==='go'){V.v=el.dataset.v;if(V.v==='pick'){syncVis();const n=openNow().find(f=>!myTeam(f.no));V.pickWait=!n;if(n)V.draft=draftFor(n.no)}scrollTo(0,0)}
+  else if(a==='mgo'){const no=+el.dataset.no;if(!fx(no))return;V.pickWait=false;V.draft=draftFor(no);V.f={by:'ALL',sort:'price',max:'',q:''};V.v='pick';V.dlg=null;scrollTo(0,0)}
   else if(a==='golb'){V.dlg=null;V.v='lb';V.lbtab='match';V.lbno=+el.dataset.no}
   else if(a==='lbtab')V.lbtab=el.dataset.v;
   else if(a==='view')V.view=el.dataset.v;
