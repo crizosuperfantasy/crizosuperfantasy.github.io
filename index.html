@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796148574">
+<meta name="crizo-build" content="1796148611">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -1142,7 +1142,7 @@ const lgP=(pts,pl)=>pts?(pts.by[pl.id]||pts.by['n:'+pl.name.toLowerCase()]||null
 function lgScore(t,pts,sq){if(!pts)return null;return t.picks.reduce((a,id)=>{const pl=sq.find(x=>x.id===id)||{id,name:(t.names||{})[id]||''};const x=lgP(pts,pl);return a+(x?x.pts:0)*(id===t.c?2:1)},0)}
 function lgCheck(d,pl,sq){if(d.picks.includes(pl.id))return'';const pk=d.picks.map(id=>sq.find(x=>x.id===id)).filter(Boolean),rc={WK:0,BAT:0,AR:0,BOWL:0},tc={};pk.forEach(x=>{rc[x.role]++;tc[x.team]=(tc[x.team]||0)+1});
   if(d.picks.length>=11)return'Your XI is full';if(rc[pl.role]>=ROLES[pl.role][3])return`Already ${ROLES[pl.role][3]} ${ROLES[pl.role][0].toLowerCase()}`;if((tc[pl.team]||0)>=7)return'Max 7 from one team';
-  const need=RO.reduce((a,r)=>a+Math.max(0,ROLES[r][2]-rc[r]-(r===pl.role?1:0)),0);if(10-d.picks.length<need)return'Leave room for other roles';return''}
+  const has=new Set(sq.map(x=>x.role)),need=RO.filter(r=>has.has(r)).reduce((a,r)=>a+Math.max(0,ROLES[r][2]-rc[r]-(r===pl.role?1:0)),0);if(10-d.picks.length<need)return'Leave room for other roles';return''}
 function lgCard(m){const t=lgTeam(m.id),live=m.matchStarted&&!m.matchEnded,pts=lgPoints(m.id);
   const st=live?'Live now':m.matchEnded?'Finished':'Coming up';
   return `<div class="mcard${t?' in':''}"><div class="mch"><b>${esc((m.teams||[]).join(' v '))}</b><span>${esc(st)}</span></div>
@@ -1351,5 +1351,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796148574';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796148611';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
