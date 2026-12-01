@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
-<meta name="crizo-build" content="2026-12-01-github-test">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -887,14 +886,14 @@ function vOrg(){if(!OWNER)return vHome();const R=roster(),mem=R.inn,done=FX.filt
   const name=u=>esc(mgrName({uid:u,nick:(ENTRIES[u]||{}).nick})),tm=(u,no)=>teamsFor(no).find(x=>x.uid===u);
   const tot=u=>done.reduce((a,f)=>{const t=tm(u,f.no);return a+(t?tscore(t):0)},0),cnt=u=>latestPer((ENTRIES[u]||{}).teams).length;
   const order=mem.slice().sort((a,b)=>tot(b)-tot(a));const day=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–';
-  const mgrs=`<div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>#</th><th>Manager</th><th>Team</th><th>Supports</th><th>Joined</th><th class="n">Teams entered</th><th class="n">Season points</th></tr></thead><tbody>
-    ${order.map((u,i)=>{const p=PROF[u]||{};return `<tr><td>${i+1}</td><td><b>${name(u)}</b></td><td>${esc(p.team||'')}</td><td>${p.fav&&T[p.fav]?esc(T[p.fav].name):''}</td><td>${day(p.at)}</td><td class="n">${cnt(u)}</td><td class="n"><b>${fmt(tot(u))}</b></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">Nobody has joined yet.</td></tr>'}</tbody></table></div>
+  const mgrs=`<div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>#</th><th>Manager</th><th>Team</th><th>Supports</th><th>Joined</th><th class="n">Teams entered</th><th class="n">Season points</th><th></th></tr></thead><tbody>
+    ${order.map((u,i)=>{const p=PROF[u]||{};return `<tr><td>${i+1}</td><td><b>${name(u)}</b></td><td>${esc(p.team||'')}</td><td>${p.fav&&T[p.fav]?esc(T[p.fav].name):''}</td><td>${day(p.at)}</td><td class="n">${cnt(u)}</td><td class="n"><b>${fmt(tot(u))}</b></td><td class="n"><button class="btn dng" style="padding:4px 10px;font-size:12.5px" data-act="rmgr" data-uid="${esc(u)}">Remove</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mute">Nobody has joined yet.</td></tr>'}</tbody></table></div>
     ${R.wait.length?`<p class="mute">${R.wait.length} waiting for a place: ${R.wait.map(name).join(', ')}.</p>`:''}`;
   const track=os.map(no=>{const f=fx(no),inn=mem.filter(u=>tm(u,no)),out=mem.filter(u=>!tm(u,no));return `<tr><td><b>Match ${no}</b><small style="display:block" class="mute">${f.h} v ${f.a}, ${esc(f.date)}</small></td><td class="n">${inn.length} of ${mem.length}</td><td>${out.length?out.map(name).join(', '):'<span style="color:var(--g)">Everyone is in</span>'}</td></tr>`}).join('');
   const hist=done.length?`<div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>Manager</th>${done.map(f=>`<th class="n" title="${f.h} v ${f.a}">M${f.no}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
     ${order.map(u=>`<tr><td><b>${name(u)}</b></td>${done.map(f=>{const t=tm(u,f.no);return `<td class="n">${t?fmt(tscore(t)):'–'}</td>`}).join('')}<td class="n"><b>${fmt(tot(u))}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No matches played yet.</p>';
-  return `<div class="panel"><div class="row"><h1>League Data</h1><span class="sp"></span><button class="btn pri" data-act="csv">Download all teams and scores</button></div>
-  <p class="mute" style="margin:4px 0 14px">Only you see this page. The download is a spreadsheet file with every team, its players, captain and points.</p>
+  return `${V.flash?`<div class="toast">${esc(V.flash)}</div>`:''}<div class="panel"><div class="row"><h1>League Data</h1><span class="sp"></span><button class="btn pri" data-act="csv">Download all teams and scores</button></div>
+  <p class="mute" style="margin:4px 0 14px">Only you see this page. Remove takes a manager out of the league and deletes their sign-up and every team they entered; tap it twice to confirm. The download is a spreadsheet file with every team, its players, captain and points.</p>
   <h2>Managers</h2>${mgrs}
   <h2 style="margin-top:22px">Who's in for the open matches</h2><div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>Match</th><th class="n">Entered</th><th>Still waiting on</th></tr></thead><tbody>${track}</tbody></table></div>
   <h2 style="margin-top:22px">Points by match</h2>${hist}</div>`}
@@ -1030,7 +1029,7 @@ function auto(d){const f=fx(d.no),pool=[f.h,f.a].flatMap(t=>Object.values(P).fil
     for(const p of sh.sort((a,b)=>b.price-a.price+(Math.random()-.5)*4))if(t.picks.length<11&&!t.picks.includes(p.id)&&!why(t,p))t.picks.push(p.id);
     if(t.picks.length===11){d.picks=t.picks;const by=d.picks.map(id=>P[id]).sort((a,b)=>b.price-a.price);if(!d.picks.includes(d.c))d.c=by[0].id;d.vc=null;return true}}return false}
 let armed=null;function arm(el,fn){if(armed===el){armed=null;fn();return}armed=el;el.dataset.t=el.textContent;el.textContent='Tap again to confirm';setTimeout(()=>{if(armed===el){armed=null;el.textContent=el.dataset.t}},3000)}
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id,d=V.draft;V.flash=null;if(a==='gsign'){window.CRIZO_AUTH&&CRIZO_AUTH.signIn();return}if(a==='gout'){window.CRIZO_AUTH&&CRIZO_AUTH.signOut();return}V.savedNext=null;if(a==='csv'){if(OWNER)downloadCSV();return}
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id,d=V.draft;V.flash=null;if(a==='gsign'){window.CRIZO_AUTH&&CRIZO_AUTH.signIn();return}if(a==='gout'){window.CRIZO_AUTH&&CRIZO_AUTH.signOut();return}V.savedNext=null;if(a==='csv'){if(OWNER)downloadCSV();return}if(a==='rmgr'){if(!OWNER||!DB)return;const u=el.dataset.uid;return arm(el,()=>{Promise.all([DB.doc('players/'+u).delete(),DB.doc('entries/'+u).delete()]).then(()=>flash('Removed from the league, with all their teams.')).catch(()=>flash('Could not remove them just now.'))})}
   if(a==='go'){V.v=el.dataset.v;scrollTo(0,0)}
   else if(a==='mgo'){const no=+el.dataset.no;if(!fx(no))return;V.draft=draftFor(no);V.f={by:'ALL',sort:'price',max:'',q:''};V.v='pick';V.dlg=null;scrollTo(0,0)}
   else if(a==='golb'){V.dlg=null;V.v='lb';V.lbtab='match';V.lbno=+el.dataset.no}
