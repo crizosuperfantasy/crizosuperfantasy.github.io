@@ -27,15 +27,15 @@ export default {
     else return json({ status: 'failure', reason: 'Use /live, /scorecard?id=, /squad?id= or /info?id=' }, cors, 404);
 
     const cache = caches.default;
-    const key = new Request('https://crizo-cache/' + path);
+    const key = new Request('https://crizo-cache/v2/' + path);
     let hit = await cache.match(key);
     if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); h.set('X-Crizo-Cache', 'hit'); return new Response(hit.body, { headers: h }); }
 
     const sep = path.includes('?') ? '&' : '?';
     const r = await fetch(API + path + sep + 'apikey=' + env.CRICAPI_KEY);
-    const body = await r.text();
+    let body = await r.text();
     let ok = r.ok;
-    try { const j = JSON.parse(body); ok = ok && j.status === 'success'; } catch (e) { ok = false; }
+    try { const j = JSON.parse(body); ok = ok && j.status === 'success'; delete j.apikey; body = JSON.stringify(j); } catch (e) { ok = false; body = JSON.stringify({ status: 'failure', reason: 'The feed did not answer properly' }); }
     const res = new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + (ok ? ttl : 15) } });
     ctx.waitUntil(cache.put(key, res.clone()));
     const h = new Headers(res.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); h.set('X-Crizo-Cache', 'miss');
