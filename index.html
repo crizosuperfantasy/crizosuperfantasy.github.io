@@ -578,7 +578,7 @@ let RESULTS={};   // results this manager can see: only matches they have submit
 let RALL={};      // every result in the league
 let LOADING=true,LOADNOTE='';
 const CAP=1000;
-let EDITION={limit:10,mode:'open',approved:[],removed:[],state:{}},PROF={},RK=null;
+let EDITION={limit:10,mode:'open',approved:[],removed:[],state:{},upto:3},PROF={},RK=null;
 const nf=n=>Number(n).toLocaleString('en-US');
 function roster(){if(RK)return RK;const gone=new Set(EDITION.removed);
   const list=Object.entries(PROF).filter(([u])=>!gone.has(u)).sort((a,b)=>(a[1].at-b[1].at)||(a[0]<b[0]?-1:1)).map(([u])=>u);let inn,wait;
@@ -590,8 +590,8 @@ const isIn=u=>roster().set.has(u);
 const played=no=>latestPer(mine().teams).some(t=>t.no===+no);
 function syncVis(){RESULTS={};for(const k of Object.keys(RALL)){if(played(k))RESULTS[k]=RALL[k]}}
 const nextNo=()=>{const f=FX.find(x=>!RESULTS[x.no]);return f?f.no:null};
-const mstate=no=>{if(RESULTS[no])return'done';const s=EDITION.state&&EDITION.state[no];if(s==='locked')return'locked';return s==='open'||openSet().has(no)?'open':'upcoming'};
-const OPENN=10;const openSet=()=>new Set(FX.filter(x=>!RESULTS[x.no]).slice(0,OPENN).map(x=>x.no));
+const mstate=no=>{if(RESULTS[no])return'done';const s=EDITION.state&&EDITION.state[no];if(s==='locked')return'locked';return (s==='open'&&no<=UPTO())||openSet().has(no)?'open':'upcoming'};
+const OPENN=10;const UPTO=()=>EDITION.upto||3;const openSet=()=>new Set(FX.filter(x=>!RESULTS[x.no]&&x.no<=UPTO()).slice(0,OPENN).map(x=>x.no));
 const openNow=()=>FX.filter(f=>mstate(f.no)==='open');
 const LK='fantasy-psl-local-v1';
 function localLoad(){try{const x=JSON.parse(localStorage.getItem(LK));if(x&&x.teams)ENTRIES.local=x}catch(e){}if(!ENTRIES.local)ENTRIES.local={nick:'',fav:'',teams:[]}}
@@ -949,6 +949,7 @@ function vOrg(){if(!OWNER)return vHome();const R=roster(),mem=R.inn,done=FX.filt
   const hist=done.length?`<div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>Manager</th>${done.map(f=>`<th class="n" title="${f.h} v ${f.a}">M${f.no}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
     ${order.map(u=>`<tr><td><b>${name(u)}</b></td>${done.map(f=>{const t=tm(u,f.no);return `<td class="n">${t?fmt(tscore(t)):'–'}</td>`}).join('')}<td class="n"><b>${fmt(tot(u))}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No matches played yet.</p>';
   return `${V.flash?`<div class="toast">${esc(V.flash)}</div>`:''}<div class="panel"><div class="row"><h1>League Data</h1><span class="sp"></span><button class="btn pri" data-act="csv">Download all teams and scores</button></div>
+  <div class="row" style="margin:10px 0 4px;gap:10px;align-items:center"><b>Matches open to play:</b><span>1 to ${UPTO()}</span><button class="btn" data-act="upto" data-d="-1" ${UPTO()<=1?'disabled':''}>Close one</button><button class="btn pri" data-act="upto" data-d="1" ${UPTO()>=FX.length?'disabled':''}>Open match ${UPTO()+1}</button></div>
   <p class="mute" style="margin:4px 0 14px">Only you see this page. Remove takes a manager out of the league and deletes their sign-up and every team they entered; tap it twice to confirm. The download is a spreadsheet file with every team, its players, captain and points.</p>
   <h2>Managers</h2>${mgrs}
   <h2 style="margin-top:22px">Who's in for the open matches</h2><div class="tblw" style="overflow:auto"><table class="ptab"><thead><tr><th>Match</th><th class="n">Entered</th><th>Still waiting on</th></tr></thead><tbody>${track}</tbody></table></div>
@@ -1095,7 +1096,7 @@ function simulate0(no){const f=fx(no),res={pts:{},line:{}};
   delete res._bat;delete res._bowl;res.at=Date.now();res.sim=true;return res}
 
 /* actions */
-function saveEd(){if(!DB||!OWNER)return;const b={v:2,limit:EDITION.limit,mode:EDITION.mode,approved:[...EDITION.approved],removed:[...EDITION.removed],state:{...EDITION.state}};DB.doc('edition/main').set(b).catch(()=>flash('Could not save league settings.'))}
+function saveEd(){if(!DB||!OWNER)return;const b={v:2,limit:EDITION.limit,mode:EDITION.mode,approved:[...EDITION.approved],removed:[...EDITION.removed],state:{...EDITION.state},upto:UPTO()};DB.doc('edition/main').set(b).catch(()=>flash('Could not save league settings.'))}
 document.addEventListener('submit',async ev=>{if(ev.target.id!=='joinf')return;ev.preventDefault();
   const n=document.getElementById('jn').value.trim(),t=document.getElementById('jt').value.trim(),f=(document.querySelector('input[name=jf]:checked')||{}).value||'',ag=document.getElementById('ja'),er=document.getElementById('jerr');
   if(!n||!t){er.textContent='Add a manager name and a team name.';return}
@@ -1118,6 +1119,7 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
   else if(a==='pcard'||a==='pinfo')V.dlg={t:'p',id};
   else if(a==='mpts')V.dlg={t:'mp',no:+el.dataset.no,id,c:el.dataset.c||null};
   else if(a==='mgr')V.dlg={t:'mg',uid:el.dataset.uid};
+  else if(a==='upto'){if(!OWNER)return;EDITION={...EDITION,upto:Math.max(1,Math.min(FX.length,UPTO()+ +el.dataset.d))};saveEd()}
   else if(a==='ptsgo'){V.ptsno=+el.dataset.no;V.v='pts';V.dlg=null}
   else if(a==='close')V.dlg=null;
   else if(a==='pk'){if(locked(d.no))return;if(d.picks.includes(id)){d.picks=d.picks.filter(x=>x!==id);if(d.c===id)d.c=null;if(d.vc===id)d.vc=null}else if(!why(d,P[id]))d.picks.push(id);if(el.dataset.close)V.dlg=null}
@@ -1178,7 +1180,7 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
       e=>{clearTimeout(to);LOADING=false;LOADNOTE='Shared data is unavailable right now.';render()});
     db.collection('players').onSnapshot(snap=>{const nx={};snap.docs.forEach(x=>{if(x.exists){const b=x.data()||{};nx[x.id]={nick:String(b.nick||'').slice(0,40),team:String(b.team||'').slice(0,40),fav:String(b.fav||''),at:+b.at||0}}});PROF=nx;const ids=Object.keys(nx);user.profiles&&user.profiles(ids).then(ps=>{for(const u of ids)NAMES[u]=(ps&&ps[u]&&ps[u].name)||NAMES[u]||'';render()}).catch(()=>{});render()},()=>{});
     db.doc('edition/main').onSnapshot(x=>{const b=x.exists?(x.data()||{}):null;const arr=v=>Array.isArray(v)?v.map(String):[];
-      if(b)EDITION={limit:Math.min(CAP,Math.max(2,+b.limit||CAP)),mode:b.mode==='approval'?'approval':'open',approved:arr(b.approved),removed:arr(b.removed),state:(b.state&&typeof b.state==='object')?{...b.state}:{}};
+      if(b)EDITION={limit:Math.min(CAP,Math.max(2,+b.limit||CAP)),mode:b.mode==='approval'?'approval':'open',approved:arr(b.approved),removed:arr(b.removed),state:(b.state&&typeof b.state==='object')?{...b.state}:{},upto:Math.max(1,Math.min(FX.length,+b.upto||3))};
       if(OWNER&&(!b||b.v!==2)){if(b&&b.v!==2)EDITION={...EDITION,limit:CAP,mode:'open'};saveEd()}
       render()},()=>{});
     db.collection('results').onSnapshot(snap=>{const nx={};snap.docs.forEach(x=>{if(x.exists){const b=x.data(),no=+String(x.id).replace('m','');if(b&&b.pts)nx[no]={pts:b.pts,line:b.line||{},st:b.st||null,inf:b.inf||{},bonus:b.bonus||{},at:b.at}}});for(const k of Object.keys(RALL))if(!nx[k]&&RALL[k].local)nx[k]=RALL[k];RALL=nx;render()},()=>{});
