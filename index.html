@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796153589">
+<meta name="crizo-build" content="1796159514">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -464,6 +464,7 @@ table th{color:var(--mute)}
 .dg.fpd{width:min(560px,96vw)}
 .fp-hero{position:relative;display:grid;grid-template-columns:42% 1fr;align-items:end;min-height:230px;border-radius:18px 18px 26px 26px;padding:0 18px;overflow:hidden;
  background:radial-gradient(90% 120% at 0% 100%,#ffffff26,transparent 60%),linear-gradient(135deg,var(--c1) 0%,color-mix(in srgb,var(--c1) 60%,var(--c2)) 65%,var(--c2) 100%)}
+.fp-photo{display:block;width:120%;max-width:none;margin:0 0 0 -16%;height:auto;filter:drop-shadow(0 8px 14px #0007)}.pav.ph{object-fit:cover;object-position:center top;border:2px solid #ffffff33}
 .fp-shirt svg{display:block;width:100%;height:auto;margin-bottom:-4px;filter:drop-shadow(0 8px 10px #0006)}
 .fp-id{display:grid;align-self:center;padding:52px 0 20px 6px;color:#fff;text-shadow:0 1px 8px #0006}
 .fp-id b{font-size:15px;font-weight:700}.fp-id .fn{font-size:28px;font-weight:400;line-height:1.1;margin-top:8px}.fp-id .ln{font-size:34px;font-weight:800;line-height:1.05;letter-spacing:-.5px}.fp-id .tm{font-size:16px;margin-top:14px;opacity:.92}
@@ -487,6 +488,17 @@ table th{color:var(--mute)}
 .fpd .pp-sec{margin:12px 16px}.fpd .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 0}.fpd .strip div{background:none;border:0;border-radius:0;text-align:center}.fpd .strip div+div{border-left:1px solid var(--line)}.fpd .strip b{font-size:26px}.fpd .ptiles,.fpd .pp-card{border-radius:16px}.fpd>.ptiles,.fpd>.cards{margin:12px 16px 0}.fpd .dact{padding:4px 16px 18px}
 .ltab2{width:100%;border-collapse:collapse;font-size:14px}.ltab2 th{text-align:left;color:var(--mute);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}.ltab2 td{padding:9px 10px;border-bottom:1px solid #1A2540}.ltab2 .n{text-align:right}.ltab2 tr.me td{background:#13213D}
 @media(max-width:560px){.trio b{font-size:26px}.trio .tot b{font-size:38px}.trio span{font-size:13px}.fp-hero{min-height:200px}.fp-id .fn{font-size:22px}.fp-id .ln{font-size:27px}.fp-ff{grid-template-columns:1fr}.card .np span{font-size:11px;padding:3px 1px}.card .np i{font-size:10.5px}.fp-box{margin:10px 12px 0;padding:12px 12px}.fp-trio b{font-size:22px}}
+
+/* photo hero, treated */
+.fp-hero.ph{min-height:268px;grid-template-columns:50% 1fr;padding:0 14px 0 0;isolation:isolate;
+ background:radial-gradient(55% 65% at 25% 42%,color-mix(in srgb,var(--c2) 70%,transparent),transparent 72%),repeating-linear-gradient(118deg,#ffffff0b 0 2px,transparent 2px 26px),linear-gradient(155deg,color-mix(in srgb,var(--c1) 85%,#fff) 0%,var(--c1) 45%,color-mix(in srgb,var(--c1) 60%,#000) 100%)}
+.fp-hero.ph:before{content:attr(data-code);position:absolute;z-index:-1;left:-8px;bottom:-34px;font:900 170px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-10px;color:#fff;opacity:.08;pointer-events:none}
+.fp-hero.ph:after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,#00000059);z-index:-1;pointer-events:none}
+.fp-hero.ph .fp-shirt{align-self:stretch;display:flex;align-items:flex-end;justify-content:center;margin-top:18px}
+.fp-hero.ph .fp-photo{width:auto;height:100%;max-height:268px;max-width:100%;margin:0;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 18px #0008)}
+.fp-hero.ph .fp-id{padding:48px 0 22px}
+.fp-hero.ph .fp-back{left:auto;right:14px}
+@media(max-width:560px){.fp-hero.ph{min-height:236px}.fp-hero.ph .fp-photo{max-height:236px}.fp-hero.ph:before{font-size:130px}}
 </style>
 </head>
 <body>
@@ -612,7 +624,10 @@ function pslHist(p){const nm=PSLA[p.name]||p.name,rows=(PSLH[p.name]||[]).map(h=
 const PSLA={'Irfan Khan Niazi':'Irfan Khan','Mohammad Wasim Jr':'Mohammad Wasim','Mir Hamza Sajjad':'Mir Hamza','Sufiyan Muqeem':'Sufyan Moqim','Aamir Jamal':'Aamer Jamal','Brett Hampton':'Ben Hampton','Samuel Harper':'Sam Harper','Muhammad Awais Zafar':'Awais Zafar','Hassan Ali':'Hasan Ali','Salman Ali Agha':'Salman Agha','Mohammad Hamza Sohail':'Mohammad Hamza','Dian Forrester':'Dan Forrester','Cole McConchie':'Colin McConchie'};
 const TCOL={PZ:'#F5C518',HK:'#E8A33D',LQ:'#3FD37A',KK:'#4F8DF7',IU:'#E2554B',MS:'#2FB5A3',QG:'#9B6CF0',RP:'#D94B8C'};
 const initials=n=>n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-const avatar=(n,t,big)=>`<span class="pav${big?' big':''}" style="background:${TCOL[t]||'#8B96AD'}" aria-hidden="true">${esc(initials(n))}</span>`;
+const PHOTOS=new Set(["Aamir Jamal", "Aaron Hardie", "Abbas Afridi", "Abdul Samad", "Abdul Subhan", "Abdullah Fazal", "Abdullah Shafique", "Abrar Ahmed", "Adam Zampa", "Ahmed Daniyal", "Ahmed Hussain", "Akif Javed", "Ali Raza", "Alzarri Joseph", "Amad Butt", "Andries Gous", "Aqib Ilyas", "Arafat Minhas", "Ashton Turner", "Asif Afridi", "Asif Ali", "Asif Mehmood", "Azam Khan", "Babar Azam", "Ben McDermott", "Bismillah Khan", "Brett Hampton", "Chris Green", "Cole McConchie", "Daniel Sams", "Daryl Mitchell", "David Warner", "Delano Potgieter", "Devon Conway", "Dian Forrester", "Dinesh Chandimal", "Dipendra Singh Airee", "Dunith Wellalage", "Faheem Ashraf", "Faisal Akram", "Fakhar Zaman", "Haider Ali", "Hammad Azam", "Haris Rauf", "Hasan Nawaz", "Haseebullah Khan", "Hassan Ali", "Hassan Khan", "Hunain Shah", "Iftikhar Ahmed", "Ihsanullah", "Imad Wasim", "Irfan Khan Niazi", "Jahandad Khan", "Jason Roy", "Josh Philippe", "Kamran Ghulam", "Khalid Usman", "Khan Zaib", "Khawaja Nafay", "Khurram Shahzad", "Khushdil Shah", "Khuzaima Bin Tanveer", "Kusal Mendis", "Kusal Perera", "Lachlan Shaw", "Maaz Sadaqat", "Maheesh Theekshana", "Mark Chapman", "Marnus Labuschagne", "Mehran Mumtaz", "Michael Bracewell", "Mir Hamza", "Mir Hamza Sajjad", "Mirza Tahir Baig", "Moeen Ali", "Mohammad Ali", "Mohammad Amir", "Mohammad Amir Khan", "Mohammad Basit", "Mohammad Faiq", "Mohammad Farooq", "Mohammad Hamza Sohail", "Mohammad Haris", "Mohammad Hasnain", "Mohammad Nawaz", "Mohammad Rizwan", "Mohammad Wasim Jr", "Mohsin Riaz", "Momin Qamar", "Muhammad Awais Zafar", "Muhammad Ismail", "Mustafizur Rahman", "Nahid Rana", "Naseem Shah", "Nisar Ahmed", "Peter Siddle", "Richard Gleeson", "Rilee Rossouw", "Riley Meredith", "Rishad Hossain", "Rizwan Mehmood", "Rizwanullah", "Saad Ali", "Saad Baig", "Saad Masood", "Sahibzada Farhan", "Saim Ayub", "Salman Ali Agha", "Salman Irshad", "Salman Mirza", "Sam Billings", "Sameen Gul", "Sameer Minhas", "Samuel Harper", "Saqib Khan", "Saud Shakeel", "Shadab Khan", "Shaheen Shah Afridi", "Shahid Aziz", "Shahzaib Khan", "Shamyl Hussain", "Shan Masood", "Sharjeel Khan", "Shayan Jahangir", "Sikandar Raza", "Steve Smith", "Sufiyan Muqeem", "Tabraiz Shamsi", "Tayyab Arif", "Tayyab Tahir", "Tom Curran", "Ubaid Shah", "Usama Mir", "Usman Khan", "Usman Tariq", "Yasir Khan"]);
+const phSlug=n=>String(n).toLowerCase().replace(/ /g,'-');
+const heroPic=(name,tm,live)=>!live&&PHOTOS.has(name)?`<img class="fp-photo" src="img/h/${phSlug(name)}.webp" alt="">`:shirt(tm);
+const avatar=(n,t,big)=>PHOTOS.has(n)&&!String(t).startsWith('L:')?`<img class="pav ph${big?' big':''}" src="img/p/${phSlug(n)}-f.webp" alt="" style="background:${TCOL[t]||'#8B96AD'}">`:`<span class="pav${big?' big':''}" style="background:${TCOL[t]||'#8B96AD'}" aria-hidden="true">${esc(initials(n))}</span>`;
 let _S26=null;
 function s26(){if(_S26)return _S26;const tm={};PSL26.M.forEach(m=>{tm[m[1]]=(tm[m[1]]||0)+1;tm[m[2]]=(tm[m[2]]||0)+1});
   const by={};for(const[n,v]of Object.entries(PSL26.P)){const ms=v.m,g=ms.length,tp=ms.reduce((a,x)=>a+x[1],0),inf=ms.reduce((a,x)=>a+x[5],0)/g;
@@ -876,7 +891,8 @@ function lgHist(p){const n=String(p.name).toLowerCase(),out=[],seen=new Set(),tn
   return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
 function lgSeason(){const rows={};Object.entries(ENTRIES).forEach(([u,e])=>{if(DB&&u==='local')return;(e.live||[]).forEach(t=>{const r=LGFIN[t.mid];if(!r)return;const s=t.picks.reduce((a,id)=>{const nm=String((t.names||{})[id]||(P[id]&&P[id].name)||String(id).replace(/^L:/,'')).toLowerCase(),x=r.pts[nm];return a+(x?x.pts:0)*(id===t.c?2:1)},0);
   const o=rows[u]||(rows[u]={u,n:0,s:0,best:0});o.n++;o.s+=s;o.best=Math.max(o.best,s)})});return Object.values(rows).sort((a,b)=>b.s-a.s)}
-function fpHero(tm,role,name,sub){const col=T[tm]||{},nm=String(name).split(' '),ln=nm.length>1?nm.pop():'',fn=nm.join(' ')||name;return `<div class="fp-hero" style="--c1:${col.body||'#1d3a6b'};--c2:${col.trim||'#0b1120'}"><button class="fp-back" data-act="close" aria-label="Close">←</button><div class="fp-shirt">${shirt(tm)}</div><div class="fp-id"><b>${esc(role)}</b><span class="fn">${esc(fn)}</span><span class="ln">${esc(ln)}</span><span class="tm">${esc(sub)}</span></div></div>`}
+function fpHero(tm,role,name,sub,live){const col=T[tm]||{},nm=String(name).split(' '),ln=nm.length>1?nm.pop():'',fn=nm.join(' ')||name;return `<div class="fp-hero${heroAttr(name,tm,live)}" style="--c1:${col.body||'#1d3a6b'};--c2:${col.trim||'#0b1120'}"><button class="fp-back" data-act="close" aria-label="Close">←</button><div class="fp-shirt">${heroPic(name,tm,live)}</div><div class="fp-id"><b>${esc(role)}</b><span class="fn">${esc(fn)}</span><span class="ln">${esc(ln)}</span><span class="tm">${esc(sub)}</span></div></div>`}
+const heroAttr=(n,tm,live)=>`${!live&&PHOTOS.has(n)?' ph':''}" data-code="${esc(String(tm||''))}`;
 function ptsTrio(avg,tot,hi,sub,hiAct){return `<div class="trio"><div><b>${avg==null?'–':fmt(Math.round(avg))}</b><span>Average</span></div><div class="tot"><b>${tot==null?'–':fmt(tot)}</b><span>Total pts</span>${sub?`<em>${esc(sub)}</em>`:''}</div><button ${hiAct}><b>${hi==null?'–':fmt(hi)}</b><span>Highest →</span></button></div>`}
 function vPts(){const played=FX.filter(f=>RESULTS[f.no]&&myTeam(f.no));
   if(!played.length)return `<div class="panel"><h1>Points</h1><p class="mute">You haven't played a match yet. Pick your XI and press Submit team: the match is played straight away and your points show here.</p>${nextNo()?`<button class="btn pri" data-act="mgo" data-no="${nextNo()}">Pick match ${nextNo()}</button>`:''}</div>`;
@@ -1126,13 +1142,13 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     <p class="mute" style="margin:8px 0 0;font-size:12.5px">His price is set from his standing in T20 cricket and his ILT20 form this season.</p></div></section>`:'';
     const lh=p.live?lgHist(p):[],lhs=lh.length?`<section class="pp-sec"><div class="pp-card"><h4>Live Cricket matches</h4>${lh.map(x=>`<div class="lbr" style="cursor:default"><span class="rk"></span><span><b>${esc(x.lab)}</b><span class="mute" style="display:block">${esc(x.line)}</span></span><span class="pts num">${fmt(x.pts)}</span></div>`).join('')}</div></section>`:'';
     const tabc=tab==='s'?(p.live?ilt+(P10[p.name]?p10Sec(p):''):mock+p10Sec(p)):tab==='h'?pslHist(p):(formSec(p)+lhs)||`<section class="pp-sec"><div class="pp-card"><p class="mute" style="margin:0">No match points for him yet.</p></div></section>`;
-    inner=`<div class="fp-hero" style="--c1:${col.body||'#1d3a6b'};--c2:${col.trim||'#0b1120'}"><button class="fp-back" data-act="close" aria-label="Close">←</button>
-    <div class="fp-shirt">${shirt(p.team)}</div><div class="fp-id"><b>${ROLES[p.role][1]}</b><span class="fn">${esc(fn)}</span><span class="ln">${esc(ln)}</span><span class="tm">${esc(T[p.team].name)}</span></div></div>
+    inner=`<div class="fp-hero${heroAttr(p.name,p.team,p.live)}" style="--c1:${col.body||'#1d3a6b'};--c2:${col.trim||'#0b1120'}"><button class="fp-back" data-act="close" aria-label="Close">←</button>
+    <div class="fp-shirt">${heroPic(p.name,p.team,p.live)}</div><div class="fp-id"><b>${ROLES[p.role][1]}</b><span class="fn">${esc(fn)}</span><span class="ln">${esc(ln)}</span><span class="tm">${esc(T[p.team].name)}</span></div></div>
     ${inMatch?`<div class="fp-acts">${inT?`<button class="btn pri" data-act="cap" data-k="c" data-id="${p.id}">${d.c===p.id?'Captain ✓':'Make captain'}</button><button class="btn dng" data-act="pk" data-id="${p.id}" data-close="1">Remove</button>`
       :`<button class="btn pri" data-act="pk" data-id="${p.id}" data-close="1" ${w?'disabled':''}>Add to team</button>${w?`<p class="mute" style="margin:0;color:var(--badink)">${esc(w)}</p>`:''}`}</div>`:''}
     <div class="fp-box fp-price"><div><span>Price: <b>${m(p.price)}</b></span>${k.tag?`<em>${esc(k.tag)}</em>`:''}</div>${p.live?'':`<button class="lnk" data-act="go" data-v="prices">All prices ›</button>`}</div>
     <div class="fp-box"><div class="fp-trio">${trio('Pts/Match',k.ppm==null?'–':k.ppm.toFixed(1),k.ppmR)}${trio('Form',k.form==null?'–':k.form.toFixed(1),k.formR)}${trio('Selected',k.sel==null?'–':k.sel.toFixed(1)+'%',k.selR)}</div><p class="fp-cap">Ranking for ${ROLES[p.role][0]}</p></div>
-    <div class="fp-box fp-ff"><div><h4>Form</h4><div class="fp-row">${k.last.length?k.last.map(x=>`<div><small>${esc(x.lab)}</small><span class="oc">${esc(x.opp)}</span><b>${fmt(x.pts)} pts</b></div>`).join(''):'<p class="mute">No matches yet</p>'}</div></div>
+    <div class="fp-box fp-ff"><div><h4>Form</h4><div class="fp-row">${k.last.length?k.last.map(x=>`<div><small>${esc(x.lab)}</small><span class="oc">${esc(x.opp)}</span><b>${fmt(x.pts)} pt${x.pts===1?'':'s'}</b></div>`).join(''):'<p class="mute">No matches yet</p>'}</div></div>
     <div><h4>Fixtures</h4><div class="fp-row">${k.next.length?k.next.map(x=>`<div><small>${esc(x.lab)}</small><span class="oc">${esc(x.opp)}</span><i class="fd${x.d}">${x.d}</i></div>`).join(''):'<p class="mute">None coming up</p>'}</div></div></div>
     <div class="fp-tabs" role="tablist">${[['m','Matches'],['s','Stats'],['h','History']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-act="ptab" data-v="${v}">${l}</button>`).join('')}</div>
     ${tabc}<div class="dact"><button class="btn" data-act="close">Close</button></div>`}
@@ -1142,7 +1158,7 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     <div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="close">Keep editing</button><button class="btn pri" data-act="cfgo">Submit and play</button></div></div>`}
   if(s.t==='lgp'){const sq=lgSquad(s.mid),pl=sq.find(x=>x.pid===s.id||x.id===s.id)||{id:s.id,name:String(s.id).replace(/^L:/,''),team:''},pts=lgPoints(s.mid),x=lgP(pts,pl),mt=lgTeam(s.mid),cap=mt&&mt.c===s.id;
     const rows=x?ptsRows(x):[];if(x&&x.bonus)rows.push([`Impact bonus`,x.bonus]);
-    inner=`${fpHero(lteam(pl.team),(P[s.id]?ROLES[P[s.id].role][1]:'Live Cricket')+(cap?', captain':''),pl.name,pl.team+', '+m(LPRICE(pl.name)))}
+    inner=`${fpHero(lteam(pl.team),(P[s.id]?ROLES[P[s.id].role][1]:'Live Cricket')+(cap?', captain':''),pl.name,pl.team+', '+m(LPRICE(pl.name)),true)}
     <section class="pp-sec"><div class="strip"><div><b class="num">${x?fmt(x.pts*(cap?2:1)):0}</b><span>Points${cap?', captain':''}</span></div><div><b class="num">${x?fmt(x.inf):'–'}</b><span>Influence</span></div><div><b class="num">${x&&x.bonus?'+'+x.bonus:0}</b><span>Bonus</span></div></div>
     ${x?`<div class="pp-card"><h4>How he's scoring</h4><table class="ltab"><tbody>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${sgn(v)}</td></tr>`).join('')}${cap?'<tr><td>Captain, double points</td><td>×2</td></tr>':''}</tbody></table></div>`:'<div class="pp-card"><p class="mute" style="margin:0">Not in the scorecard yet.</p></div>'}</section><div class="dact"><button class="btn" data-act="close">Close</button></div>`}
   if(s.t==='mg'){const u=s.uid,pr=PROF[u]||{},tbl=overall(),row=tbl.findIndex(x=>x.uid===u),x=tbl[row];const ts=latestPer((ENTRIES[u]||{}).teams||[]).filter(t=>RALL[t.no]).sort((a,b)=>a.no-b.no);
@@ -1478,5 +1494,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796153589';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796159514';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
