@@ -24,6 +24,7 @@ export default {
     else if (route === 'scorecard' && id) { path = 'match_scorecard?id=' + encodeURIComponent(id); ttl = TTL.scorecard; }
     else if (route === 'squad' && id) { path = 'match_squad?id=' + encodeURIComponent(id); ttl = TTL.squad; }
     else if (route === 'info' && id) { path = 'match_info?id=' + encodeURIComponent(id); ttl = TTL.info; }
+    else if (route === 'seriessquad' && id) { path = 'series_squad?id=' + encodeURIComponent(id); ttl = TTL.squad; }
     else if (route === 'upcoming') return upcoming(env, ctx, cors);
     else return json({ status: 'failure', reason: 'Use /live, /upcoming, /scorecard?id=, /squad?id= or /info?id=' }, cors, 404);
 
@@ -61,7 +62,7 @@ async function api(env, path) {
   const j = await r.json(); delete j.apikey; return j;
 }
 async function upcoming(env, ctx, cors) {
-  const cache = caches.default, key = new Request('https://crizo-cache/v4/upcoming');
+  const cache = caches.default, key = new Request('https://crizo-cache/v5/upcoming');
   const hit = await cache.match(key);
   if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { headers: h }); }
   const now = Date.now(), week = now + 7 * 864e5, out = [];
@@ -82,7 +83,7 @@ async function upcoming(env, ctx, cors) {
     const list = (j.data && j.data.matchList) || [];
     for (const m of list) {
       const t = Date.parse((m.dateTimeGMT || m.date || '') + (m.dateTimeGMT && !/Z$/.test(m.dateTimeGMT) ? 'Z' : '')) || 0;
-      if (t >= now - 6 * 36e5 && t <= week && !m.matchEnded) out.push({ ...m, series: s.name });
+      if (t >= now - 6 * 36e5 && t <= week && !m.matchEnded) out.push({ ...m, series: s.name, series_id: m.series_id || s.id });
     }
   }
   out.sort((a, b) => String(a.dateTimeGMT).localeCompare(String(b.dateTimeGMT)));

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796144882">
+<meta name="crizo-build" content="1796146139">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -1115,7 +1115,10 @@ const lgMatch=mid=>(LG.list||[]).find(m=>m.id===mid)||(LG.card[mid]&&LG.card[mid
 const lgStarted=mid=>{const m=lgMatch(mid);return !!(m&&(m.matchStarted||m.matchEnded))};
 async function lgLoadList(force){if(LG.busy||(!force&&LG.list&&Date.now()-LG.at<180000))return;if(!liveUrl()){LG.err='';LG.list=[];render();return}LG.busy=true;
   try{const j=await liveGet('live');let L=(j.data||[]).filter(bigMatch);try{const u=await liveGet('upcoming');const have=new Set(L.map(m=>m.id));(u.data||[]).filter(m=>!have.has(m.id)&&bigMatch(m)).forEach(m=>L.push(m))}catch(e){}LG.list=L;LG.at=Date.now();LG.err=''}catch(e){LG.err=e.message}LG.busy=false;render()}
-async function lgLoadSquad(mid){if(LG.sq[mid])return;try{const j=await liveGet('squad?id='+encodeURIComponent(mid));LG.sq[mid]=j.data||[]}catch(e){LG.sq[mid]=[];LG.err=e.message}render()}
+async function lgLoadSquad(mid){if(LG.sq[mid]||(LG.sqb||(LG.sqb={}))[mid])return;LG.sqb[mid]=1;let d=[];try{const j=await liveGet('squad?id='+encodeURIComponent(mid));d=j.data||[]}catch(e){}
+  if(!lgCount(d)){const m=lgMatch(mid)||{};if(m.series_id){try{const j=await liveGet('seriessquad?id='+encodeURIComponent(m.series_id));const tm=(m.teams||[]).map(t=>t.toLowerCase());d=(j.data||[]).filter(t=>tm.includes(String(t.teamName||t.name||'').toLowerCase()))}catch(e){}}}
+  LG.sq[mid]=d;render()}
+const lgCount=d=>Array.isArray(d)?d.reduce((a,t)=>a+((t&&t.players)||[]).length,0):((d&&d.players)||[]).length;
 async function lgLoadCard(mid){try{const j=await liveGet('scorecard?id='+encodeURIComponent(mid));LG.card[mid]={data:j.data,at:Date.now()}}catch(e){LG.err=e.message}if(V.v==='lg')render()}
 function lgPoints(mid){const c=LG.card[mid];if(!c||!c.data)return null;const L=liveConvert(c.data),by={};L.forEach(x=>{by[x.id]=x;by['n:'+x.n.toLowerCase()]=x});return{L,by}}
 const lgP=(pts,pl)=>pts?(pts.by[pl.id]||pts.by['n:'+pl.name.toLowerCase()]||null):null;
@@ -1311,5 +1314,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796144882';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796146139';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
