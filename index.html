@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796151658">
+<meta name="crizo-build" content="1796152709">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -714,6 +714,8 @@ function render(){RK=null;syncVis();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V.v));
   {const nm=(PROF[ME]&&PROF[ME].nick)||NAMES[ME]||'';acct.innerHTML=!DB&&window.CRIZO_AUTH&&!LOADING?'<button class="btn pri" data-act="gsign" style="padding:8px 14px">Sign in with Google</button>':DB&&ME?`<button class="me" data-act="go" data-v="me" aria-label="My account"><span class="av">${esc((nm||'?').trim().charAt(0).toUpperCase())}</span><span class="mn">${esc(nm||'My account')}</span></button>`:''}
   if(V.v==='land'&&!LOADING&&DB&&myProf()&&inLeague())V.v='home';
+  if(!V.hashDone&&OWNER&&!LOADING&&/^#(control|org)$/.test(location.hash)){V.hashDone=1;V.v='org'}
+  if(!V.hashDone&&OWNER&&!LOADING&&/^#live$/.test(location.hash)){V.hashDone=1;V.v='lg'}
   if(V.v==='pick'&&!LOADING&&(!DB?!!window.CRIZO_AUTH||!!window.claude:!myProf()))V.v='land';
   {const nv=document.getElementById('nav');let b=nv.querySelector('[data-v=org]');if(OWNER&&!b){b=document.createElement('button');b.dataset.act='go';b.dataset.v='org';b.textContent='League Data';nv.appendChild(b);b.classList.toggle('on',V.v==='org')}else if(!OWNER&&b)b.remove();let lb=nv.querySelector('[data-v=live]');if(OWNER&&!lb){lb=document.createElement('button');lb.dataset.act='go';lb.dataset.v='live';lb.textContent='Live feed';nv.appendChild(lb)}else if(!OWNER&&lb)lb.remove();let lc=nv.querySelector('[data-v=lg]');if(OWNER&&!lc){lc=document.createElement('button');lc.dataset.act='go';lc.dataset.v='lg';lc.textContent='Live Cricket';nv.insertBefore(lc,nv.querySelector('[data-v=org]'))}else if(!OWNER&&lc)lc.remove()}
   const keepV=render._v===V.v,wy=scrollY,ks=[...document.querySelectorAll('#app .sel,#app .mstrip,#app .tblw')].map(e=>[e.scrollTop,e.scrollLeft]);render._v=V.v;
@@ -1379,5 +1381,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796151658';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796152709';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
