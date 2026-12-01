@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796146139">
+<meta name="crizo-build" content="1796147213">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -397,6 +397,13 @@ table th{color:var(--mute)}
 .lsteps b{display:block;color:#fff;margin-bottom:2px}.lsteps span{color:var(--mute);font-size:14px}
 .ltab{width:100%;border-collapse:collapse;font-size:14px}.ltab td{padding:9px 0;border-bottom:1px solid #1A2540}.ltab td+td{padding-left:12px;text-align:right;font-weight:800;color:var(--g);white-space:nowrap}
 .ltab tr:last-child td{border:0}
+.lvgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:12px}@media(max-width:860px){.lvgrid{grid-template-columns:1fr}.lvgrid aside{order:-1}}
+.lva{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b1120;font-size:15px;margin:2px auto 4px}.lva.big{width:84px;height:84px;font-size:28px;margin:0}
+.lvc{transition:transform .25s}.lvc.pop{animation:lvpop 1.6s ease}.lvc.pop .pz{color:#F5C518}@keyframes lvpop{0%{transform:scale(1)}20%{transform:scale(1.12)}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.lvc.pop{animation:none}}
+.lvbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}.lvsc{display:grid;gap:6px}.lvsc div{display:flex;align-items:baseline;gap:8px}.lvsc span{flex:1;font-weight:600}.lvsc b{font-size:22px}.lvsc small{color:var(--mute)}
+.lvst{margin:8px 0;color:#8FB7FF;font-weight:600}.lvnow{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}.lvnow div{display:flex;justify-content:space-between}.lvnow .bw{color:var(--mute)}
+.lvmv{display:grid;gap:6px}.lvmv div{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline}.lvmv .t{color:var(--mute);font-size:12px}.lvmv small{grid-column:2/4;color:var(--mute);font-size:12px}.lvmv .up{color:var(--g);font-weight:800}.lvmv .dn{color:#E2554B;font-weight:800}.lvbig{font-size:34px!important}
+
 .l3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.l3b{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.l3b b{display:block;font-size:26px;color:var(--g)}.l3b span{display:block;font-weight:700;font-size:13px}.l3b small{color:var(--mute);font-size:12px}
 .pdist{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--panel2)}.pdist i,.dleg i{display:block}.d0{background:#5B6782}.d1{background:var(--g)}.d2{background:#7C9CFF}.d3{background:#F5C518}.d4{background:#E2554B}
 .dleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}.dleg span{display:flex;align-items:center;gap:6px}.dleg i{width:10px;height:10px;border-radius:3px}
@@ -1038,6 +1045,11 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     inner=`<div class="cfm"><h2>Submit your team for match ${s.no}?</h2><p class="mute">${esc(T[f.h].name)} v ${esc(T[f.a].name)}. Captain: ${esc(c?c.name:'')}.</p>
     <div class="cfbox"><b>This can't be changed.</b> In Mock PSL the match is played the moment you submit, and you go straight to your points. Your team is final after this.</div>
     <div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="close">Keep editing</button><button class="btn pri" data-act="cfgo">Submit and play</button></div></div>`}
+  if(s.t==='lgp'){const sq=lgSquad(s.mid),pl=sq.find(x=>x.id===s.id)||{id:s.id,name:s.id,team:''},pts=lgPoints(s.mid),x=lgP(pts,pl),mt=lgTeam(s.mid),cap=mt&&mt.c===s.id;
+    const rows=x?ptsRows(x):[];if(x&&x.bonus)rows.push([`Impact bonus`,x.bonus]);
+    inner=`<div class="pp-hero"><span class="lva big" style="background:${tcol(pl.team)}">${esc(initials(pl.name))}</span><div class="pp-id"><div class="chips"><span class="chip b">${esc(pl.team)}</span>${cap?'<span class="chip">Captain</span>':''}</div><h2>${esc(pl.name)}</h2></div><button class="pp-x" data-act="close" aria-label="Close">×</button></div>
+    <section class="pp-sec"><div class="strip"><div><b class="num">${x?fmt(x.pts*(cap?2:1)):0}</b><span>Points${cap?', captain':''}</span></div><div><b class="num">${x?fmt(x.inf):'–'}</b><span>Influence</span></div><div><b class="num">${x&&x.bonus?'+'+x.bonus:0}</b><span>Bonus</span></div></div>
+    ${x?`<div class="pp-card"><h4>How he's scoring</h4><table class="ltab"><tbody>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${sgn(v)}</td></tr>`).join('')}${cap?'<tr><td>Captain, double points</td><td>×2</td></tr>':''}</tbody></table></div>`:'<div class="pp-card"><p class="mute" style="margin:0">Not in the scorecard yet.</p></div>'}</section><div class="dact"><button class="btn" data-act="close">Close</button></div>`}
   if(s.t==='mg'){const u=s.uid,pr=PROF[u]||{},tbl=overall(),row=tbl.findIndex(x=>x.uid===u),x=tbl[row];const ts=latestPer((ENTRIES[u]||{}).teams||[]).filter(t=>RALL[t.no]).sort((a,b)=>a.no-b.no);
     inner=`<div class="pp-hero">${pr.fav&&T[pr.fav]?`<span class="mgs">${shirt(pr.fav)}</span>`:avatar(mgrName({uid:u,nick:pr.nick}),'',1)}<div class="pp-id"><h2>${esc(mgrName({uid:u,nick:pr.nick}))}</h2><div class="mute">${esc(pr.team||'')}</div></div><button class="pp-x" data-act="close" aria-label="Close">×</button></div>
     <section class="pp-sec"><div class="strip"><div><b class="num">${row>=0?row+1:'–'}</b><span>Season place</span></div><div><b class="num">${x?fmt(x.tot):0}</b><span>Season points</span></div><div><b class="num">${ts.length}</b><span>Matches played</span></div></div>
@@ -1067,7 +1079,7 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     <div style="margin-top:10px">${field({...t},f,sc!=null?2:1)}</div>
     ${own?`<div class="dact" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="edite" data-id="${esc(t.id)}" ${locked(t.no)?'disabled':''}>Edit</button></div>`:''}
     <div class="dact"><button class="btn" data-act="close">Close</button></div>`}
-  dlg.innerHTML=`<div class="scrim" data-act="close"></div><div class="dg${s.t==='p'||s.t==='mp'||s.t==='mg'?' dgp':''}" role="dialog" aria-modal="true">${inner}</div>`}
+  dlg.innerHTML=`<div class="scrim" data-act="close"></div><div class="dg${s.t==='p'||s.t==='mp'||s.t==='mg'||s.t==='lgp'?' dgp':''}" role="dialog" aria-modal="true">${inner}</div>`}
 
 
 /* live feed lab (organiser only for now): real scorecards from CricketData.org, through the Crizo Worker, scored with Crizo rules */
@@ -1117,9 +1129,14 @@ async function lgLoadList(force){if(LG.busy||(!force&&LG.list&&Date.now()-LG.at<
   try{const j=await liveGet('live');let L=(j.data||[]).filter(bigMatch);try{const u=await liveGet('upcoming');const have=new Set(L.map(m=>m.id));(u.data||[]).filter(m=>!have.has(m.id)&&bigMatch(m)).forEach(m=>L.push(m))}catch(e){}LG.list=L;LG.at=Date.now();LG.err=''}catch(e){LG.err=e.message}LG.busy=false;render()}
 async function lgLoadSquad(mid){if(LG.sq[mid]||(LG.sqb||(LG.sqb={}))[mid])return;LG.sqb[mid]=1;let d=[];try{const j=await liveGet('squad?id='+encodeURIComponent(mid));d=j.data||[]}catch(e){}
   if(!lgCount(d)){const m=lgMatch(mid)||{};if(m.series_id){try{const j=await liveGet('seriessquad?id='+encodeURIComponent(m.series_id));const tm=(m.teams||[]).map(t=>t.toLowerCase());d=(j.data||[]).filter(t=>tm.includes(String(t.teamName||t.name||'').toLowerCase()))}catch(e){}}}
+  if(!lgCount(d)&&LG.card[mid]&&LG.card[mid].data){const L=liveConvert(LG.card[mid].data),by={};L.forEach(x=>{(by[x.t]=by[x.t]||[]).push({id:x.id,name:x.n,role:x.bowled&&!x.bat?'Bowler':x.bowled?'Allrounder':'Batsman'})});d=Object.entries(by).map(([teamName,players])=>({teamName,players}))}
   LG.sq[mid]=d;render()}
 const lgCount=d=>Array.isArray(d)?d.reduce((a,t)=>a+((t&&t.players)||[]).length,0):((d&&d.players)||[]).length;
-async function lgLoadCard(mid){try{const j=await liveGet('scorecard?id='+encodeURIComponent(mid));LG.card[mid]={data:j.data,at:Date.now()}}catch(e){LG.err=e.message}if(V.v==='lg')render()}
+async function lgLoadCard(mid){try{const j=await liveGet('scorecard?id='+encodeURIComponent(mid));const old=LG.card[mid]&&LG.card[mid].data?liveConvert(LG.card[mid].data):null;LG.card[mid]={data:j.data,at:Date.now()};
+    if(old){const nw=liveConvert(j.data),ob={};old.forEach(x=>ob[x.id]=x);const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),mv=[],fr=[];
+      nw.forEach(x=>{const o=ob[x.id]||{pts:0,r:0,w:0,ct:0,st:0,ro:0,bonus:0};const dd=x.pts-o.pts;if(!dd)return;const why=[];if(x.r>o.r)why.push(`${x.r-o.r} run${x.r-o.r>1?'s':''}`);if(x.w>o.w)why.push(`${x.w-o.w} wicket${x.w-o.w>1?'s':''}`);if(x.ct+x.st+x.ro>o.ct+o.st+o.ro)why.push('in the field');if(x.bonus!==o.bonus)why.push(x.bonus>o.bonus?`bonus now +${x.bonus}`:'lost bonus place');if(!why.length)why.push('strike rate or economy');mv.push({t,n:x.n,d:dd,why:why.join(', ')});fr.push(x.id)});
+      LG.moves=LG.moves||{};LG.moves[mid]=mv.concat(LG.moves[mid]||[]).slice(0,40);LG.fresh=LG.fresh||{};LG.fresh[mid]=fr;setTimeout(()=>{if(LG.fresh)LG.fresh[mid]=[]},4000)}
+  }catch(e){LG.err=e.message}if(V.v==='lg'&&!V.lgedit)render()}
 function lgPoints(mid){const c=LG.card[mid];if(!c||!c.data)return null;const L=liveConvert(c.data),by={};L.forEach(x=>{by[x.id]=x;by['n:'+x.n.toLowerCase()]=x});return{L,by}}
 const lgP=(pts,pl)=>pts?(pts.by[pl.id]||pts.by['n:'+pl.name.toLowerCase()]||null):null;
 function lgScore(t,pts,sq){if(!pts)return null;return t.picks.reduce((a,id)=>{const pl=sq.find(x=>x.id===id)||{id,name:(t.names||{})[id]||''};const x=lgP(pts,pl);return a+(x?x.pts:0)*(id===t.c?2:1)},0)}
@@ -1144,7 +1161,7 @@ function vLg(){if(!OWNER)return vHome();
   if(!LG.sq[mid])lgLoadSquad(mid);
   const head=`<div class="row"><button class="btn" data-act="lgback">‹ All matches</button><span class="sp"></span>${started?'<button class="btn" data-act="lgcard">Refresh points</button>':''}</div>
   <div class="mhead"><div class="t">${esc((m.teams||[]).join(' v '))}<small>${esc(String(m.name||'').split(',').slice(1).join(',').trim())}. ${esc((pts&&LG.card[mid].data.status)||m.status||'')}</small></div></div>${LG.err?`<div class="notice">${esc(LG.err)}</div>`:''}`;
-  if(!started){if(!V.lgd||V.lgd.mid!==mid)V.lgd=mt?{mid,picks:mt.picks.slice(),c:mt.c}:{mid,picks:[],c:null};const d=V.lgd;
+  if(!started||V.lgedit){if(!V.lgd||V.lgd.mid!==mid)V.lgd=mt?{mid,picks:mt.picks.slice(),c:mt.c}:{mid,picks:[],c:null};const d=V.lgd;
     if(!LG.sq[mid])return `<div class="panel">${head}<p class="mute">Loading the squads…</p></div>`;
     if(!sq.length)return `<div class="panel">${head}<div class="notice">The squads for this match aren't on the feed yet. Check back closer to the start.</div></div>`;
     const teams=[...new Set(sq.map(x=>x.team))],rc={WK:0,BAT:0,AR:0,BOWL:0};d.picks.forEach(id=>{const x=sq.find(y=>y.id===id);if(x)rc[x.role]++});
@@ -1156,13 +1173,31 @@ function vLg(){if(!OWNER)return vHome();
     <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="lgsave" ${ready?'':'disabled'}>${mt?'Save changes':'Save team'}</button>${mt?'<button class="btn dng" data-act="lgdel">Remove my team</button>':''}</div>
     <div class="sel" style="position:static;max-height:none">${list}</div></div>`}
   if(!LG.card[mid])lgLoadCard(mid);
-  clearInterval(LG.timer);LG.timer=setInterval(()=>{if(V.v==='lg'&&V.lgm===mid)lgLoadCard(mid);else clearInterval(LG.timer)},180000);
+  clearInterval(LG.timer);LG.timer=setInterval(()=>{if(V.v==='lg'&&V.lgm===mid&&!V.lgedit)lgLoadCard(mid);else clearInterval(LG.timer)},60000);
+  return lgLiveView(mid,m,sq,pts,mt)}
+const tcol=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return ['#E8A33D','#4F8DF7','#E2554B','#2FB5A3','#9B6CF0','#D94B8C','#F5C518','#3FD37A'][h%8]};
+function lgLiveView(mid,m,sq,pts,mt){const c=LG.card[mid],d=c&&c.data;
   const rows=Object.entries(ENTRIES).filter(([u])=>!(DB&&u==='local')).map(([u,e])=>{const t=(e.live||[]).find(x=>x.mid===mid);return t?{u,t,s:lgScore(t,pts,sq)}:null}).filter(Boolean).sort((a,b)=>(b.s||0)-(a.s||0));
-  const myRow=mt?`<h2 style="margin:16px 0 8px">Your XI${pts?`: ${fmt(lgScore(mt,pts,sq))} pts`:''}</h2>${mt.picks.map(id=>{const pl=sq.find(x=>x.id===id)||{id,name:(mt.names||{})[id]||id,team:''};const x=lgP(pts,pl);return `<div class="lbr" style="cursor:default"><span class="rk">${avatar(pl.name,'',0)}</span><span><b>${esc(pl.name)}${id===mt.c?' (C)':''}</b><span class="mute" style="display:block">${x?([x.bat?`${x.r}${x.out?'':'*'} (${x.b})`:'',x.bowled?`${x.w}/${x.rc} (${x.o})`:'',x.ct+x.st+x.ro?`${x.ct+x.st+x.ro} in the field`:'',x.bonus?`+${x.bonus} bonus`:''].filter(Boolean).join(', ')||'In the XI'):'Not in the XI yet'}</span></span><span class="pts num">${x?fmt(x.pts*(id===mt.c?2:1)):0}</span></div>`}).join('')}`:'<p class="mute">You didn\'t pick a team for this match.</p>';
-  const board=`<h2 style="margin:18px 0 8px">Leaderboard</h2>${rows.length?rows.map((r,i)=>`<div class="lbr${r.u===myId()?' me':''}" style="cursor:default"><span class="rk">${i+1}</span><span><b>${esc(mgrName({uid:r.u,nick:(ENTRIES[r.u]||{}).nick}))}</b><span class="mute" style="display:block">Captain ${esc(sur((sq.find(x=>x.id===r.t.c)||{name:(r.t.names||{})[r.t.c]||''}).name||''))}</span></span><span class="pts num">${r.s==null?'–':fmt(r.s)}</span></div>`).join(''):'<p class="mute">Nobody picked a team for this match.</p>'}`;
-  const all=pts?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Every player's points</summary><div class="tblw" style="overflow:auto;margin-top:8px"><table class="ptab"><thead><tr><th>Player</th><th>Team</th><th class="n">Bat</th><th class="n">Bowl</th><th class="n">Field</th><th class="n">Bonus</th><th class="n">Pts</th></tr></thead><tbody>${pts.L.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.t)}</td><td class="n">${x.bat?`${x.r}${x.out?'':'*'} (${x.b})`:'–'}</td><td class="n">${x.bowled?`${x.w}/${x.rc} (${x.o})`:'–'}</td><td class="n">${x.ct+x.st+x.ro||''}</td><td class="n">${x.bonus?'+'+x.bonus:''}</td><td class="n"><b>${fmt(x.pts)}</b></td></tr>`).join('')}</tbody></table></div></details>`:'';
-  return `<div class="panel">${head}${pts?`<p class="mute" style="margin:0">Updated ${new Date(LG.card[mid].at).toLocaleTimeString()}. Points refresh every 3 minutes while this page is open.</p>`:'<p class="mute">Loading the scorecard…</p>'}${myRow}${board}${all}</div>`}
-/* simulation (owner only) */
+  const myScore=mt&&pts?lgScore(mt,pts,sq):null,myRank=rows.findIndex(r=>r.u===myId());
+  const moves=(LG.moves&&LG.moves[mid])||[],fresh=new Set(((LG.fresh||{})[mid])||[]);
+  // my XI on a pitch
+  let pitch='';if(mt){const pl=mt.picks.map(id=>{const x=sq.find(y=>y.id===id)||{id,name:(mt.names||{})[id]||id,role:'BAT',team:''};return x});
+    const lane=r=>{const ps=pl.filter(x=>(x.role||'BAT')===r);return ps.length?`<div class="lane">${ps.map(x=>{const v=lgP(pts,x),sc=v?v.pts*(x.id===mt.c?2:1):0;return `<button class="card lvc${fresh.has(x.id)?' pop':''}" data-act="lgpl" data-id="${esc(x.id)}"><span class="pz">${fmt(sc)} pts</span>${x.id===mt.c?'<span class="cap">C</span>':''}<span class="lva" style="background:${tcol(x.team)}">${esc(initials(x.name))}</span><span class="np"><span>${esc(sur(x.name))}</span><i>${v?(v.bat&&!v.out?'batting':v.bowled?`${v.w}/${v.rc}`:v.bat?`${v.r} (${v.b})`:'in the XI'):'not in yet'}</i></span></button>`}).join('')}</div>`:''};
+    pitch=`<div class="frame"><div class="field">${RO.map(lane).join('')}</div></div>`}
+  // match centre
+  let centre='';if(d){const inns=d.scorecard||[],cur=inns[inns.length-1];
+    const bats=cur?(cur.batting||[]).filter(b=>/not out|batting/i.test(String(b['dismissal-text']||''))):[],bowl=cur&&(cur.bowling||[]).length?cur.bowling[cur.bowling.length-1]:null;
+    centre=`<div class="lvbox"><div class="lvsc">${(d.score||[]).map(x=>`<div><span>${esc(String(x.inning||'').replace(/\s+Inning\s*\d+$/i,'').split(',').pop().trim())}</span><b>${x.r}/${x.w}</b><small>${x.o} ov</small></div>`).join('')}</div><p class="lvst">${esc(d.status||'')}</p>
+    ${bats.length?`<div class="lvnow">${bats.map(b=>`<div><b>${esc((b.batsman||{}).name||'')}</b><span>${b.r} (${b.b})</span></div>`).join('')}${bowl?`<div class="bw"><b>${esc((bowl.bowler||{}).name||'')}</b><span>${bowl.w}/${bowl.r} (${bowl.o})</span></div>`:''}</div>`:''}
+    <h4 style="margin:12px 0 6px">Points moves</h4>${moves.length?`<div class="lvmv">${moves.slice(0,12).map(x=>`<div><span class="t">${esc(x.t)}</span><b>${esc(x.n)}</b><span class="${x.d>=0?'up':'dn'}">${x.d>=0?'+':''}${x.d}</span><small>${esc(x.why)}</small></div>`).join('')}</div>`:'<p class="mute" style="margin:0">Moves show here as the match goes on.</p>'}</div>`}
+  const head=`<div class="row"><button class="btn" data-act="lgback">‹ All matches</button><span class="sp"></span>${OWNER?`<button class="btn" data-act="lgedit">${mt?'Change my XI':'Pick an XI'}</button>`:''}<button class="btn" data-act="lgcard">Refresh</button></div>
+  <div class="mhead"><div class="t">${esc((m.teams||[]).join(' v '))}<small>${esc(String(m.name||'').split(',').slice(1).join(',').trim())}</small></div></div>${LG.err?`<div class="notice">${esc(LG.err)}</div>`:''}`;
+  const top=`<div class="cards"><div class="sc"><b class="ok lvbig">${myScore==null?'–':fmt(myScore)}</b><small>Your points</small></div><div class="sc"><b class="plain">${myRank>=0?`${myRank+1} of ${rows.length}`:'–'}</b><small>Your place</small></div><div class="sc"><b class="plain">${c?new Date(c.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'–'}</b><small>Updated, every minute</small></div></div>`;
+  const board=`<h3 style="margin:16px 0 6px">Leaderboard</h3>${rows.length?rows.map((r,i)=>`<div class="lbr${r.u===myId()?' me':''}" style="cursor:default"><span class="rk">${i+1}</span><span><b>${esc(mgrName({uid:r.u,nick:(ENTRIES[r.u]||{}).nick}))}</b><span class="mute" style="display:block">Captain ${esc(sur((sq.find(x=>x.id===r.t.c)||{name:(r.t.names||{})[r.t.c]||''}).name||''))}</span></span><span class="pts num">${r.s==null?'–':fmt(r.s)}</span></div>`).join(''):'<p class="mute">Nobody has an XI in this match yet.</p>'}`;
+  const all=pts?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Every player's points</summary><div class="tblw" style="overflow:auto;margin-top:8px"><table class="ptab"><thead><tr><th>Player</th><th>Team</th><th class="n">Bat</th><th class="n">Bowl</th><th class="n">Field</th><th class="n">Bonus</th><th class="n">Pts</th></tr></thead><tbody>${pts.L.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(x.t)}</td><td class="n">${x.bat?`${x.r}${x.out?'':'*'} (${x.b})`:'–'}</td><td class="n">${x.bowled?`${x.w}/${x.rc} (${x.o})`:'–'}</td><td class="n">${x.ct+x.st+x.ro||''}</td><td class="n">${x.bonus?'+'+x.bonus:''}</td><td class="n"><b>${fmt(x.pts)}</b></td></tr>`).join('')}</tbody></table></div></details>`:'';
+  return `<div class="panel">${head}${!d?'<p class="mute">Loading the scorecard…</p>':''}${top}
+  <div class="lvgrid"><section>${mt?`<h3 style="margin:4px 0 8px">Your XI</h3>${pitch}<p class="mute" style="margin:6px 0 0;font-size:12.5px">Tap a player for his match. Cards light up when his points change.</p>`:`<div class="notice">You don't have an XI in this match.${OWNER?' Tap Pick an XI to build one from the squads. For testing, a team picked mid-match scores the whole match.':''}</div>`}${board}</section>
+  <aside>${centre}</aside></div>${all}</div>`}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function simulate(no,salt){const _r=Math.random;let a=((no*2654435761)^(salt||0))>>>0;
   Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1234,12 +1269,14 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
   else if(a==='mpts')V.dlg={t:'mp',no:+el.dataset.no,id,c:el.dataset.c||null};
   else if(a==='mgr')V.dlg={t:'mg',uid:el.dataset.uid};
   else if(a==='lgopen'){V.lgm=el.dataset.id;V.lgd=null;LG.err='';scrollTo(0,0)}
-  else if(a==='lgback'){V.lgm=null;clearInterval(LG.timer)}
+  else if(a==='lgback'){if(V.lgedit){V.lgedit=false}else{V.lgm=null;clearInterval(LG.timer)}}
+  else if(a==='lgedit'){if(!OWNER)return;V.lgedit=true;V.lgd=null;if(!LG.sq[V.lgm]||!lgCount(LG.sq[V.lgm])){delete LG.sq[V.lgm];if(LG.sqb)delete LG.sqb[V.lgm]}}
+  else if(a==='lgpl'){V.dlg={t:'lgp',mid:V.lgm,id}}
   else if(a==='lgref'){lgLoadList(true);return}
   else if(a==='lgcard'){lgLoadCard(V.lgm);return}
-  else if(a==='lgpk'){if(lgStarted(V.lgm))return;const d=V.lgd,sq=lgSquad(V.lgm),pl=sq.find(x=>x.id===id);if(!d||!pl)return;if(d.picks.includes(id)){d.picks=d.picks.filter(x=>x!==id);if(d.c===id)d.c=null}else if(!lgCheck(d,pl,sq))d.picks.push(id)}
+  else if(a==='lgpk'){if(lgStarted(V.lgm)&&!V.lgedit)return;const d=V.lgd,sq=lgSquad(V.lgm),pl=sq.find(x=>x.id===id);if(!d||!pl)return;if(d.picks.includes(id)){d.picks=d.picks.filter(x=>x!==id);if(d.c===id)d.c=null}else if(!lgCheck(d,pl,sq))d.picks.push(id)}
   else if(a==='lgcap'){const d=V.lgd;if(d&&d.picks.includes(id))d.c=id}
-  else if(a==='lgsave'){const d=V.lgd;if(!d||lgStarted(d.mid)||d.picks.length!==11||!d.c)return;const sq=lgSquad(d.mid),names={};d.picks.forEach(id=>{const x=sq.find(y=>y.id===id);if(x)names[id]=x.name});const doc=mine();doc.live=[...(doc.live||[]).filter(t=>t.mid!==d.mid),{mid:d.mid,picks:d.picks.slice(),c:d.c,names,at:Date.now()}];persist();flash('Team saved. You can change it until the match starts.');return}
+  else if(a==='lgsave'){const d=V.lgd;if(!d||(lgStarted(d.mid)&&!V.lgedit)||d.picks.length!==11||!d.c)return;V.lgedit=false;const sq=lgSquad(d.mid),names={};d.picks.forEach(id=>{const x=sq.find(y=>y.id===id);if(x)names[id]=x.name});const doc=mine();doc.live=[...(doc.live||[]).filter(t=>t.mid!==d.mid),{mid:d.mid,picks:d.picks.slice(),c:d.c,names,at:Date.now()}];persist();V.flash=lgStarted(d.mid)?null:'Team saved. You can change it until the match starts.';render();return}
   else if(a==='lgdel'){return arm(el,()=>{const doc=mine();doc.live=(doc.live||[]).filter(t=>t.mid!==V.lgm);V.lgd=null;persist();render()})}
   else if(a==='lvsave'){if(!OWNER)return;const v=(document.getElementById('lvu').value||'').trim();EDITION={...EDITION,liveUrl:v};saveEd();LIVE.list=null}
   else if(a==='lvload'){liveLoad();return}
@@ -1314,5 +1351,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796146139';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796147213';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
