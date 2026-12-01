@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="crizo-build" content="1796148611">
+<meta name="crizo-build" content="1796149033">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crizo Super Fantasy</title>
@@ -1124,7 +1124,10 @@ function lgSquad(mid){const d=LG.sq[mid];if(!d)return[];const out=[];
 const lgMine=()=>(mine().live||[]);
 const lgTeam=mid=>lgMine().find(t=>t.mid===mid);
 const lgMatch=mid=>(LG.list||[]).find(m=>m.id===mid)||(LG.card[mid]&&LG.card[mid].data)||null;
-const lgStarted=mid=>{const m=lgMatch(mid);return !!(m&&(m.matchStarted||m.matchEnded))};
+const lgStart=m=>m&&m.dateTimeGMT?Date.parse(m.dateTimeGMT+(/Z$/.test(m.dateTimeGMT)?'':'Z')):0;
+const LOCKMS=3600000;
+const lgStarted=mid=>{const m=lgMatch(mid);if(!m)return false;if(m.matchStarted||m.matchEnded)return true;const t=lgStart(m);return !!t&&Date.now()>=t-LOCKMS};
+const lgLeft=m=>{const t=lgStart(m);if(!t)return'';const ms=t-LOCKMS-Date.now();if(ms<=0)return'Teams locked';const h=Math.floor(ms/3600000),mi=Math.floor(ms%3600000/60000);return `Locks in ${h?h+'h ':''}${mi}m`};
 async function lgLoadList(force){if(LG.busy||(!force&&LG.list&&Date.now()-LG.at<180000))return;if(!liveUrl()){LG.err='';LG.list=[];render();return}LG.busy=true;
   try{const j=await liveGet('live');let L=(j.data||[]).filter(bigMatch);try{const u=await liveGet('upcoming');const have=new Set(L.map(m=>m.id));(u.data||[]).filter(m=>!have.has(m.id)&&bigMatch(m)).forEach(m=>L.push(m))}catch(e){}LG.list=L;LG.at=Date.now();LG.err=''}catch(e){LG.err=e.message}LG.busy=false;render()}
 async function lgLoadSquad(mid){if(LG.sq[mid]||(LG.sqb||(LG.sqb={}))[mid])return;LG.sqb[mid]=1;let d=[];try{const j=await liveGet('squad?id='+encodeURIComponent(mid));d=j.data||[]}catch(e){}
@@ -1148,7 +1151,7 @@ function lgCard(m){const t=lgTeam(m.id),live=m.matchStarted&&!m.matchEnded,pts=l
   return `<div class="mcard${t?' in':''}"><div class="mch"><b>${esc((m.teams||[]).join(' v '))}</b><span>${esc(st)}</span></div>
   <p class="mute" style="margin:6px 0">${esc(String(m.name||'').split(',').slice(1).join(',').trim())}</p>
   <div class="mstat"><span>${!m.matchStarted&&m.dateTimeGMT?esc(new Date(m.dateTimeGMT+(/Z$/.test(m.dateTimeGMT)?'':'Z')).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):esc(m.status||'')}</span>${t?`<span class="ok">Your team is in${pts&&m.matchStarted?`: ${fmt(lgScore(t,pts,lgSquad(m.id)))} pts`:''}</span>`:''}</div>
-  <button class="btn ${t||m.matchStarted?'':'pri'}" data-act="lgopen" data-id="${esc(m.id)}">${m.matchStarted?(t?'Watch your points':'See live points'):(t?'Change team':'Pick team')}</button></div>`}
+  ${!m.matchStarted&&lgStart(m)?`<p class="mute" style="margin:0 0 8px;font-weight:600;color:${lgStarted(m.id)?'#E2554B':'#8FB7FF'}">${esc(lgLeft(m))}</p>`:''}<button class="btn ${t||lgStarted(m.id)?'':'pri'}" data-act="lgopen" data-id="${esc(m.id)}">${lgStarted(m.id)?(m.matchStarted?(t?'Watch your points':'See live points'):(t?'See your team':'Teams locked')):(t?'Change team':'Pick team')}</button></div>`}
 function vLg(){if(!OWNER)return vHome();
   if(!liveUrl())return `<div class="panel"><h1>Live Cricket</h1><p class="mute">The organiser hasn't connected the live feed yet.</p></div>`;
   if(!LG.list)lgLoadList();
@@ -1169,7 +1172,7 @@ function vLg(){if(!OWNER)return vHome();
     const list=teams.map(tm=>`<h3 style="margin:14px 0 6px">${esc(tm)}</h3>${RO.map(r=>{const ps=sq.filter(x=>x.team===tm&&x.role===r);if(!ps.length)return'';return `<div class="grp">${ROLES[r][0]}</div>${ps.map(pl=>{const on=d.picks.includes(pl.id),w=lgCheck(d,pl,sq);return `<div class="pr ${w&&!on?'dim':''}"><span></span><span class="ms"></span><button class="nm" data-act="lgcap" data-id="${esc(pl.id)}" ${on?'':'disabled'}>${esc(pl.name)}${d.c===pl.id?' (C)':''}<small>${on?(d.c===pl.id?'Captain':'Tap to make captain'):esc(ROLES[r][1])}</small></button><span></span><span></span><button class="ad ${on?'on':''}" data-act="lgpk" data-id="${esc(pl.id)}" ${w&&!on?'disabled':''} aria-label="${on?'Remove':'Add'} ${esc(pl.name)}">${on?'×':'+'}</button></div>`}).join('')}`}).join('')}`).join('');
     return `<div class="panel">${head}${V.flash?`<div class="toast">${esc(V.flash)}</div>`:''}
     <div class="cards"><div class="sc"><b class="ok">${d.picks.length} / 11</b><small>Players picked</small></div><div class="sc"><b class="plain">${RO.map(r=>rc[r]).join(' · ')}</b><small>WK, BAT, AR, BOWL</small></div><div class="sc"><b class="plain">${d.c?esc(sur((sq.find(x=>x.id===d.c)||{}).name||'')):'None yet'}</b><small>Captain, double points</small></div></div>
-    <p class="mute" style="margin:6px 0 10px">Pick 11 from the two squads: keepers 1–4, batters 3–6, all-rounders 1–4, bowlers 3–6, at most 7 from one side. Tap a picked player's name to make him captain. You can change your team until the match starts. Players who don't make the final XI score 0.</p>
+    <p class="mute" style="margin:6px 0 10px">Pick 11 from the two squads: keepers 1–4, batters 3–6, all-rounders 1–4, bowlers 3–6, at most 7 from one side. Tap a picked player's name to make him captain. Teams lock one hour before the start${lgLeft(m)?`: ${esc(lgLeft(m).toLowerCase())}`:''}. Players who don't make the final XI score 0.</p>
     <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="lgsave" ${ready?'':'disabled'}>${mt?'Save changes':'Save team'}</button>${mt?'<button class="btn dng" data-act="lgdel">Remove my team</button>':''}</div>
     <div class="sel" style="position:static;max-height:none">${list}</div></div>`}
   if(!LG.card[mid])lgLoadCard(mid);
@@ -1276,7 +1279,7 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
   else if(a==='lgcard'){lgLoadCard(V.lgm);return}
   else if(a==='lgpk'){if(lgStarted(V.lgm)&&!V.lgedit)return;const d=V.lgd,sq=lgSquad(V.lgm),pl=sq.find(x=>x.id===id);if(!d||!pl)return;if(d.picks.includes(id)){d.picks=d.picks.filter(x=>x!==id);if(d.c===id)d.c=null}else if(!lgCheck(d,pl,sq))d.picks.push(id)}
   else if(a==='lgcap'){const d=V.lgd;if(d&&d.picks.includes(id))d.c=id}
-  else if(a==='lgsave'){const d=V.lgd;if(!d||(lgStarted(d.mid)&&!V.lgedit)||d.picks.length!==11||!d.c)return;V.lgedit=false;const sq=lgSquad(d.mid),names={};d.picks.forEach(id=>{const x=sq.find(y=>y.id===id);if(x)names[id]=x.name});const doc=mine();doc.live=[...(doc.live||[]).filter(t=>t.mid!==d.mid),{mid:d.mid,picks:d.picks.slice(),c:d.c,names,at:Date.now()}];persist();V.flash=lgStarted(d.mid)?null:'Team saved. You can change it until the match starts.';render();return}
+  else if(a==='lgsave'){const d=V.lgd;if(!d||(lgStarted(d.mid)&&!V.lgedit)||d.picks.length!==11||!d.c)return;V.lgedit=false;const sq=lgSquad(d.mid),names={};d.picks.forEach(id=>{const x=sq.find(y=>y.id===id);if(x)names[id]=x.name});const doc=mine();doc.live=[...(doc.live||[]).filter(t=>t.mid!==d.mid),{mid:d.mid,picks:d.picks.slice(),c:d.c,names,at:Date.now()}];persist();V.flash=lgStarted(d.mid)?null:'Team saved. You can change it until teams lock, one hour before the start.';render();return}
   else if(a==='lgdel'){return arm(el,()=>{const doc=mine();doc.live=(doc.live||[]).filter(t=>t.mid!==V.lgm);V.lgd=null;persist();render()})}
   else if(a==='lvsave'){if(!OWNER)return;const v=(document.getElementById('lvu').value||'').trim();EDITION={...EDITION,liveUrl:v};saveEd();LIVE.list=null}
   else if(a==='lvload'){liveLoad();return}
@@ -1351,5 +1354,5 @@ localLoad();{const nx=FX.find(f=>!RESULTS[f.no]);if(nx)V.draft=blank(nx.no)}rend
 })();
 }
 </script>
-<script>(function(){var B='1796148611';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
+<script>(function(){var B='1796149033';fetch(location.pathname+'?v='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('content="'+B+'"')<0&&t.indexOf('crizo-build')>=0&&!sessionStorage.getItem('crizo-upd-'+B)){sessionStorage.setItem('crizo-upd-'+B,'1');location.reload()}}).catch(function(){})})();</script></body>
 </html>
