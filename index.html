@@ -806,7 +806,7 @@ function vHome(){
   else{status=played?'The next match opens soon.':'The first match opens soon. Join now so your place is ready.';cta=inLeague()&&(p||!DB||OWNER)?`<button class="btn pri" data-act="go" data-v="fix"><span>See fixtures</span></button>`:`<button class="btn pri" data-act="go" data-v="join"><span>${p?'See my place':'Join Mock PSL'}</span></button>`}
   const tab=overall().slice(0,5);
   const start=Math.max(0,focus.no-2),list=FX.slice(start,start+6);
-  return `<section class="hero"><div class="hin"><h1 class="mega">Fantasy PSL</h1>
+  return `<section class="hero"><div class="hin"><h1 class="mega">Crizo Super Fantasy</h1>
   <p class="lede">Pick an XI for every PSL match, with Rs 100m to spend and a captain on double points, then watch the table move. The first season is Mock PSL, a test run for up to ${nf(EDITION.limit)} players.</p>
   <div class="now"><p>${status}</p>${cta}</div>
   <div class="facts"><div><b>${nf(seats)}<small> / ${nf(EDITION.limit)}</small></b><span>Mock PSL places taken</span></div><div><b>${played}<small> / ${FX.length}</small></b><span>matches played</span></div><div><b>${cur?teamsFor(cur.no).length:'–'}</b><span>teams for the open match</span></div></div></div></section>
@@ -949,7 +949,7 @@ function renderDlg(){const s=V.dlg;if(!s){dlg.hidden=true;dlg.innerHTML='';retur
     const b=(l,v,note)=>`<div class="bar"><span>${l}</span><span class="t"><i style="width:${v==null?0:Math.round(v*100)}%"></i></span><span class="num">${v==null?'–':Math.round(v*100)}</span></div>${note?`<div class="mute" style="margin:-4px 0 2px 118px">${esc(note)}</div>`:''}`;
     const hist=Object.entries(RESULTS).filter(([no,r])=>r.pts&&p.id in r.pts).map(([no,r])=>`Match ${no}: ${r.pts[p.id]} pts${r.line&&r.line[p.id]?' ('+r.line[p.id]+')':''}`);
     const st=stats().by[p.id],c=(l,v)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
-    inner=`<div class="pp-hero">${avatar(p.name,p.team,1)}<div class="pp-id"><div class="chips"><span class="chip">${ROLES[p.role][1]}</span><span class="chip b">${esc(T[p.team].name)}</span><span class="chip b">PSL 2026</span></div><h2>${esc(p.name)}</h2><div class="mute">Price ${m(p.price)}</div></div><button class="pp-x" data-act="close" aria-label="Close">×</button></div>
+    inner=`<div class="pp-hero">${avatar(p.name,p.team,1)}<div class="pp-id"><div class="chips"><span class="chip">${ROLES[p.role][1]}</span><span class="chip b">${esc(T[p.team].name)}</span><span class="chip b">Mock PSL</span></div><h2>${esc(p.name)}</h2><div class="mute">Price ${m(p.price)}</div></div><button class="pp-x" data-act="close" aria-label="Close">×</button></div>
     ${inMatch?`<div class="pp-acts">${inT?`<button class="btn pri" data-act="cap" data-k="c" data-id="${p.id}">${d.c===p.id?'Captain ✓':'Make captain'}</button><button class="btn dng" data-act="pk" data-id="${p.id}" data-close="1">Remove</button>`
       :`<button class="btn pri" data-act="pk" data-id="${p.id}" data-close="1" ${w?'disabled':''}>Add to team</button>${w?`<p class="mute" style="margin:0;color:var(--badink)">${esc(w)}</p>`:''}`}</div>`:''}
     ${pslHist(p)}
