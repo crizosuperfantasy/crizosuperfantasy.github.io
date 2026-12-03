@@ -1090,7 +1090,7 @@ function vTr(){const building=isBuilding();const n=editR();
   ${purse}
   ${building?`<div class="note" style="margin-bottom:12px">Pick 2 keepers, 5 batters, 4 all-rounders and 4 bowlers, at most ${TEAMCAP} from one team. Tap an empty shirt to see players for that spot.</div>`
    :`<p class="mute" style="margin:0 2px 12px;font-size:14px">${preseason()?'Transfers are free and unlimited until round 1 starts.':`${FREE_TR} free transfers a round, they don't carry over. Each one over costs ${HIT} points or Rs ${PAYFEE}, you choose when you confirm.`} Tap a player on the pitch to release him.</p>`}
-  <div class="trgrid"><div>${squadPitch(ids)}<div class="row" style="margin-top:12px">${building?`<button class="btn" data-a="autosq">Auto pick</button>`:''}<button class="btn" data-a="resetsq" ${(!building&&!S.base)?'disabled':''}>${building?'Clear':'Undo transfers'}</button></div></div>${panel}</div>
+  <div class="trgrid"><div>${squadPitch(ids)}<div class="row" style="margin-top:12px">${building?`<button class="btn" data-a="autosq">Auto pick</button>`:''}<button class="btn" data-a="resetsq" ${(!building&&!S.base)?'disabled':''}>${building?'Clear':'Undo transfers'}</button>${!building&&preseason()?`<button class="btn" data-a="relall">Release all</button>`:''}</div>${!building&&preseason()?`<p class="mute" style="font-size:13px;margin:8px 2px 0">Before round 1 locks you can release your whole squad and start again for free.</p>`:''}</div>${panel}</div>
   <div class="sum"><div style="flex:1"><b class="${left<0?'dn':''}">${m(left)}</b><span>left, ${ids.length}/15 players${extra?`, ${extra} extra transfer${extra>1?'s':''}`:''}</span></div>
    ${building?`<button class="btn pri" data-a="savesq" ${squadOk(ids)?'':'disabled'}>Save squad</button>`:`<button class="btn pri" data-a="conftr" ${squadOk(ids)&&pend?'':'disabled'}>Confirm ${pend||''} transfer${pend===1?'':'s'}</button>`}</div>`}
 
@@ -1426,6 +1426,8 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='trv'){V.trv=el.dataset.v;return render()}
   if(a==='frole'){V.flt.role=el.dataset.v;render();if(el.dataset.jump){const pp=document.getElementById('plpanel');if(pp&&NARROW())pp.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(a==='autosq'){const ids=autoSquad(Date.now()%100000);if(ids){S.squad=ids;toast('Auto picked fifteen. Swap anyone you like.')}return render()}
+  if(a==='relall'){if(!preseason())return;if(!window.confirm('Release all fifteen players and build your squad again? This is free until round 1 locks.'))return;
+    S.squad=[];S.xi=[];S.bench=[];S.c=S.vc=null;S.pend=[];S.out=[];S.base=null;S.rt={};save();V.tab='team';V.mode='next';V.nrv='tr';V.flt.role='ALL';scrollTo(0,0);toast('Squad released. Pick your fifteen again.');return}
   if(a==='resetsq'){if(isBuilding()){S.squad=[];S.xi=[];S.bench=[];S.c=S.vc=null}else undoTr();save();return render()}
   if(a==='savesq'){if(!squadOk(S.squad))return;const x=bestXI(S.squad);Object.assign(S,x);S.rt={};S.joinedAt=S.joinedAt||Date.now();lockRounds();save();V.tab='team';V.nrv='team';toast('Squad saved. Your best eleven are in, with a captain picked. Change anything you like.');return}
   if(a==='conftr'){V.dlg={t:'conftr',ch:{}};return render()}
