@@ -513,6 +513,18 @@ details>summary{list-style-position:inside}
 .gwpill.chg{margin-left:6px}.gwpill.chg.hi{background:var(--lime);color:var(--iron)}.gwpill.chg.mid{background:#ffd34d;color:var(--iron)}.gwpill.chg.lo{background:var(--or);color:#fff}
 /* transfers: each shirt carries its price */
 .pl .prc{position:absolute;top:10px;right:-2px;z-index:2;background:#fff;color:var(--iron);border:2px solid var(--iron);border-radius:8px;font-family:Garp;font-size:11.5px;line-height:1;padding:3px 4px 2px}
+/* the home banner is the way into your team */
+.herob{display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer}
+.herob .kick{display:block}
+.herob .big{display:block;font-size:clamp(46px,13vw,84px);line-height:.92;margin-top:10px}
+.herob .big .l{color:var(--lime)}
+.herob .hp{display:block;color:#c9d6d9;max-width:520px;margin:12px 0 0;font-size:15.5px;line-height:1.45}
+.herob .hcta{display:inline-block;margin-top:16px;background:var(--lime);color:var(--iron);border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px}
+.herob:hover .hcta,.herob:focus-visible .hcta{background:#fff}
+.herob:active{transform:scale(.995)}
+.hlogo{display:flex;align-items:center;gap:12px}
+.hlogo img{height:54px;width:auto;display:block}
+.hlogo .kick{margin:0}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -993,9 +1005,11 @@ function vHome(){
   const top=s?[...s.rows].sort((a,b)=>b.p*b.x-a.p*a.x)[0]:null;const avg=rows.length?Math.round(rows.reduce((a,r)=>a+r.gw,0)/rows.length):null;
   const ready=S.squad.length===15&&S.xi.length===11;
   const up=FX.filter(f=>!played(f.no)).slice(0,6);
-  return `<section class="hero">${heroOv}<div class="kick">${esc(ED.label)}${DEMO?', demo season':''}</div>
-   <h1 class="big"><span>Pick fifteen.</span><br><span class="l">Play eleven.</span></h1>
-   <p>Rs 100m for fifteen players. ${NUMW(NR).replace(/^./,c=>c.toUpperCase())} rounds, one at a time, scored live as the matches are played. Plus a game for every match.</p></section>
+  const heroCta=!ready?'Make your team':editR()?`Adjust your round ${editR()} team`:'See your team';
+  return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMO?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMO?', demo season':''}</span>`}
+   <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
+   <span class="hp">Pick fifteen, play eleven. Rs 100m for fifteen players, ${NUMW(NR)} rounds, scored live as the matches are played.</span>
+   <span class="hcta">${esc(heroCta)}</span></button>
   ${contestBar()}
   <div class="sec"><div class="sech"><h2>What to do now</h2></div>${guide()}</div>
   ${ready&&op?`<div class="sec grid2"><div class="wcard"><div class="wb"><div class="kick" style="color:var(--lime)">Round ${n}${!rClosed(n)?`, live, ${teamsPlayed(n)} of ${gmN(n)} matches played`:', final'}</div>
