@@ -624,6 +624,28 @@ details>summary{list-style-position:inside}
 .tag:not(.open):not(.toss):not(.done):not(.live){background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 @media (prefers-reduced-motion:no-preference){.tag.open::before,.tag.toss::before,.tag.live::before,.mstr .mtag::before{animation:dotp 1.8s ease-in-out infinite}@keyframes dotp{50%{box-shadow:0 0 0 4px rgba(86,194,0,.0),0 0 0 3px currentColor;opacity:.75}}}
 .cbc .tag.open,.tag.toss{animation:none}
+/* My points */
+.mpt{background:var(--iron);border-radius:22px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;isolation:isolate}
+.mpt::before{content:"";position:absolute;inset:0;background:var(--sparkle);opacity:.5;z-index:-1}
+.mpth{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mpth>div{background:#1c2930;border-radius:14px;padding:10px 12px}
+.mpth span{display:block;font-size:12.5px;color:#9fb0b4;font-weight:500}
+.mpth b{display:block;font-size:30px;line-height:1;color:var(--mint);margin-top:4px}
+.mpth>div:first-child b{color:var(--lime)}
+.mpth small{display:block;font-size:12px;color:#9fb0b4;margin-top:3px}
+.mprl{display:grid;gap:6px}
+.mpr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:10px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);color:var(--iron)}
+.mpr.on{background:var(--iron);color:#fff;box-shadow:none}
+.mprn b{display:block;font-size:22px;line-height:1}
+.mprn small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:nowrap}
+.mpr.on .mprn small,.mpr.on .mprd small{color:#9fb0b4}
+.mpr.on .mprn b{color:var(--lime)}
+.mprd small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.mprd small:first-child{font-weight:600;color:var(--iron)}
+.mpr.on .mprd small:first-child{color:#fff}
+.mprp{font-size:30px;line-height:1}
+.mpr.on .mprp{color:var(--lime)}
+.lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:5px;vertical-align:1px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1280,9 +1302,10 @@ function vLive(){const L=liveRs();const opened=RNDS.filter(n=>rOpen(n)&&S.rt[n])
 /* My team: one toggle, the round being played and the round coming next */
 function vMyTeam(){if(isBuilding())return vTr();const nowN=RNDS.some(n=>rOpen(n)&&S.rt[n])?shownR():null,nx=editR();
   let md=V.mode||(liveRs().length?'live':'next');if(!nowN)md='next';if(!nx)md='live';
-  const segs=[nowN&&['live',`Round ${nowN}`,rClosed(nowN)?'Final':`Live, ${teamsPlayed(nowN)} of ${gmN(nowN)} played`],nx&&['next',`Round ${nx}`,`Next, locks ${fx(GM[nx][0]).date.slice(0,3)} ${fx(GM[nx][0]).date.slice(4)}`]].filter(Boolean);
+  const opened=RNDS.filter(n=>rOpen(n)&&S.rt[n]);if(md==='pts'&&!opened.length)md=nowN?'live':'next';
+  const segs=[opened.length&&['pts','My points',`${fmt(mgTotal(managers()[0]||{me:true}))} total`],nowN&&['live',`Round ${nowN}`,rClosed(nowN)?'Final':`Live, ${teamsPlayed(nowN)}/${gmN(nowN)} played`],nx&&['next',`Round ${nx}`,`Locks ${fx(GM[nx][0]).date.slice(4)}`]].filter(Boolean);
   return `<div class="rtabs" role="tablist">${segs.map(([k,a,b])=>`<button role="tab" aria-selected="${md===k}" class="${md===k?'on':''}" data-a="mode" data-v="${k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
-  ${md==='live'?vLive():vNext()}`}
+  ${md==='pts'?vMyPoints():md==='live'?vLive():vNext()}`}
 /* Next round: your team for the round that hasn't started yet, and the transfers for it */
 function vNext(){if(isBuilding())return vTr();const n=editR();const v=V.nrv==='tr'?'tr':'team';
   if(!n)return `<div class="empty"><h2 style="font-size:28px">League stage over</h2><p>Every round has started. See how you finished in Leagues.</p></div>`;
@@ -1337,6 +1360,20 @@ function vContests(){const mine=[...Object.keys(S.mcont).map(k=>{const[n,f]=k.sp
   if(!mine.length)return `<div class="note">You haven't entered a contest yet. They open inside each match once its toss is done: pick your match eleven, then choose the Rs 50, Rs 100 or Rs 200 game.</div>`;
   return `<table class="tb"><thead><tr><th>Contest</th><th class="r">Place</th><th class="r">Pts</th></tr></thead><tbody>${mine.map(c=>{const x=c.kind==='r'?rContest(c.ref,c.fee):mContest(c.ref,c.fee);const i=x.all.findIndex(e=>e.who.me);const fin=c.kind==='r'?rClosed(c.ref):played(c.ref);
    return `<tr data-a="cview" data-k="${c.kind}" data-r="${c.ref}" data-f="${c.fee}" style="cursor:pointer"><td>${c.kind==='r'?'Round '+c.ref:'Match '+c.ref}, Rs ${c.fee}<div class="mute" style="font-size:13px">${fin?(i<3?'Won '+rs(x.prizes[i]):'Finished'):'In play'}</div></td><td class="r num">${(c.kind==='r'?rOpen(c.ref):played(c.ref))?ordn(i+1)+' / '+x.all.length:'–'}</td><td class="r num">${fmt(x.all[i].s)}</td></tr>`}).join('')}</tbody></table>`}
+/* My points: every round you've played, and any one of them in full */
+function vMyPoints(){const st=RNDS.filter(n=>rOpen(n)&&S.rt[n]);if(!st.length)return`<div class="empty">Your points show here once round 1 starts.</div>`;
+  const me=managers().find(m=>m.me);const tot=me?mgTotal(me):0;const all=table();const rk=rankIn(all);
+  const done=st.filter(rClosed);const sel=V.pv&&st.includes(V.pv)?V.pv:(done.length?done[done.length-1]:st[st.length-1]);V.pv=sel;
+  const rows=st.map(n=>{const s=myScore(n);const tb=table(null,n);const r=tb.findIndex(x=>x.mg.me)+1;const cap=s.cap;const capP=cap?s.rows.find(x=>x.id===cap):null;
+    const top=[...s.rows].sort((a,b)=>b.p*b.x-a.p*a.x)[0];const a=GM[n][0],z=GM[n][GM[n].length-1];
+    return{n,s,r,of:tb.length,cap,capPts:capP?capP.p*capP.x:0,top,dates:`${fx(a).date.slice(4)} to ${fx(z).date.slice(4)}`,live:!rClosed(n)}});
+  const avg=done.length?Math.round(done.reduce((a,n)=>a+myScore(n).total,0)/done.length):null;const best=rows.reduce((b,r)=>!b||r.s.total>b.s.total?r:b,null);
+  return `<div class="mpt"><div class="mpth"><div><span>Total points</span><b class="g">${fmt(tot)}</b></div><div><span>Overall rank</span><b class="g">${rk?ordn(rk):'–'}</b><small>of ${all.length}</small></div><div><span>Per round</span><b class="g">${avg??'–'}</b></div><div><span>Best round</span><b class="g">${best?fmt(best.s.total):'–'}</b><small>${best?'Round '+best.n:''}</small></div></div></div>
+  <div class="mprl">${rows.map(r=>`<button class="mpr${r.n===sel?' on':''}" data-a="pv" data-v="${r.n}"><span class="mprn"><b class="g">R${r.n}</b><small>${esc(r.dates)}</small></span>
+    <span class="mprd"><small>${r.live?'<i class="lvd"></i>Live':'Final'} · ${r.r?ordn(r.r)+' of '+r.of:''}</small><small>Captain ${r.cap?esc(sur(P[r.cap].name))+' '+fmt(r.capPts):'–'}${r.top&&r.top.p?`, top ${esc(sur(P[r.top.id].name))} ${fmt(r.top.p*r.top.x)}`:''}</small></span>
+    <span class="mprp g">${fmt(r.s.total)}</span></button>`).join('')}</div>
+  <div class="sech" style="margin-top:16px"><h2 style="font-size:22px">Round ${sel}</h2><span class="mute">${rClosed(sel)?'Final':'Live'}</span></div>
+  ${vPoints()}`}
 function vCareer(){if(S.squad.length!==15)return needSquad();const st=RNDS.filter(n=>rOpen(n)&&S.rt[n]);
   const rows=st.map(n=>{const s=myScore(n);const all=table(null,n);const ov=managers().map(mg=>({mg,t:mgTotal(mg,n)})).sort((a,b)=>b.t-a.t).findIndex(r=>r.mg.me)+1;return{n,p:s.total,r:all.findIndex(r=>r.mg.me)+1,ov,hits:s.hits,live:!rClosed(n)}});
   return `<div class="tiles"><div class="tile"><b>${fmt(mgTotal(managers()[0]))}</b><span>Total points</span></div><div class="tile"><b>${rankIn(table())??'–'}</b><span>Overall rank</span></div><div class="tile"><b>${rows.length?fmt(Math.max(...rows.map(r=>r.p))):'–'}</b><span>Best round</span></div><div class="tile"><b>${rs(S.wallet.log.filter(x=>x.v>0&&/place/.test(x.t)).reduce((a,x)=>a+x.v,0))}</b><span>Contest winnings</span></div></div>
