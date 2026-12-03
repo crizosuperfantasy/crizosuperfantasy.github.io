@@ -435,6 +435,33 @@ details>summary{list-style-position:inside}
 .fxgrid td.z{background:#ffe2d1;color:#8a3500}
 .fxgrid td.on{outline:2px solid var(--iron);outline-offset:-2px}
 @media (max-width:380px){.top .wal{padding-left:8px;padding-right:8px}.top .wm small{display:none}}
+/* match day: open contests stand out */
+.tag.open{background:var(--lime);color:var(--iron)}
+/* how to play */
+.sheet.tut{min-height:min(620px,88vh)}
+.tnav{display:flex;gap:5px;margin:2px 52px 10px 0}
+.tnav button{flex:1;height:5px;border:0;border-radius:3px;background:#d5dedf;padding:0;cursor:pointer}
+.tnav button.on{background:var(--iron)}
+.tbody{font-size:15.5px;line-height:1.5}
+.tbody p{margin:0 0 10px}
+.tcards{display:grid;gap:8px;margin-top:6px}
+.tcards>div{background:#fff;border-radius:14px;padding:12px 14px}
+.tcards b{display:block;font-family:Garp;font-weight:400;font-size:18px;margin-bottom:4px}
+.tcards span{font-size:14.5px;color:var(--mute,#5d6b6e)}
+.tpts{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-bottom:8px;font-size:14px}
+.tpts td{padding:8px 10px;border-bottom:1px solid #edf1f1;vertical-align:top}
+.tpts td:last-child{text-align:right;font-weight:600;white-space:normal;width:46%}
+.texs{display:grid;gap:10px;margin-bottom:8px}
+.tex{background:#fff;border-radius:14px;padding:10px 12px}
+.tex b{display:block;margin-bottom:4px}
+.tjump{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sheet.still{animation:none}
+.topin .btn.sm{white-space:nowrap}
+@media (max-width:430px){.topin .wm small{display:none}.topin .btn.sm{padding:6px 11px;font-size:13.5px}.wal{padding:5px 10px 5px 5px;gap:6px}.wal i{width:24px;height:24px}}
+@media (max-width:430px){.topin{gap:8px;padding:10px 12px}.wm{font-size:18px;white-space:nowrap}}
+@media (max-width:370px){.wm{font-size:16px}.topin .btn.sm{padding:6px 9px;font-size:13px}}
+@media (max-width:430px){.wm{font-size:16px}.wal i{display:none}.wal{padding:6px 10px}.wal b{font-size:14px}}
+@media (max-width:430px){.wal b::before{content:"Rs ";font-family:Creato,system-ui;font-size:12px}}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -874,7 +901,7 @@ function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. E
      <div class="in"><span>${c.all.length} in, prize pool ${rs(c.pool)}</span>${ent?`<button class="btn sm pri" data-a="cview" data-k="${kind}" data-r="${ref}" data-f="${fee}">${lockd?'Standings':'Edit'}</button>`:`<button class="btn sm ${lockd?'gh':'pri'}" data-a="cview" data-k="${kind}" data-r="${ref}" data-f="${fee}">${lockd?'View':'Enter'}</button>`}</div></div>`}).join('')}</div>`}
 function matchList(list){return list.length?`<div class="mlist">${list.map(f=>{const st=done(f.no)?'done':inPlay(f.no)?'live':atToss(f.no)?'toss':'up';
   return `<button class="mrow" data-a="mopen" data-no="${f.no}"><span class="kits"><img src="${kit(f.h)}" alt=""><img src="${kit(f.a)}" alt=""></span><span><b>${esc(T[f.h].name)} v ${esc(T[f.a].name)}</b><small>Match ${f.no}, ${f.date}. ${roundLab(f).replace(/^r/,'R')}</small></span>
-   <span class="tag ${st==='done'?'done':st==='toss'||st==='live'?'toss':''}">${st==='done'?'Played':st==='live'?'Live now':st==='toss'?'Toss done':'Upcoming'}</span></button>`}).join('')}</div>`:`<div class="empty">No matches here.</div>`}
+   <span class="tag ${st==='done'?'done':st==='toss'||st==='live'?'toss':'open'}">${st==='done'?'Played':st==='live'?'Live now':st==='toss'?'Changes open':'Contest open'}</span></button>`}).join('')}</div>`:`<div class="empty">No matches here.</div>`}
 
 /* team page: pitch with XI and bench */
 const ghost=`<svg class="kit gh" viewBox="0 0 60 56" aria-hidden="true"><path d="M22 3 L10 7 L1 19 L9 24 L14 18 L14 54 L46 54 L46 18 L51 24 L59 19 L50 7 L38 3 Q30 11 22 3 Z" fill="#AAFF3C" fill-opacity=".06" stroke="#AAFF3C" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M30 24v14M23 31h14" stroke="#AAFF3C" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -1158,7 +1185,7 @@ function dWallet(){const d=V.dlg;return `<h2>Wallet</h2>${d.need?`<div class="no
   <h3 style="font-size:16px;margin:14px 0 6px">History</h3><table class="tb"><tbody>${S.wallet.log.slice(0,20).map(x=>`<tr><td>${esc(x.t)}</td><td class="r num ${x.v<0?'dn':'up'}">${x.v<0?'-':'+'}${rs(Math.abs(x.v)).replace('Rs ','')}</td></tr>`).join('')}</tbody></table>`}
 function dLeague(join){return join?`<h2>Join a league</h2><label class="f" for="lc">League code</label><input class="inp" id="lc" placeholder="For example T20DEMO" autocomplete="off"><p class="mute" style="font-size:13px">Try T20DEMO for a demo league.</p><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="lgjoingo">Join</button></div>`
   :`<h2>Create a league</h2><label class="f" for="ln">League name</label><input class="inp" id="ln" placeholder="Office league" autocomplete="off"><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="lgnewgo">Create</button></div>`}
-function dHow(){return `<h2>How it works</h2><div style="font-size:15px">
+function dHow(){return `<h2>Full rules</h2><div class="row" style="margin:-2px 0 10px"><button class="btn sm" data-a="tut">How to play</button><button class="btn sm" data-a="tut" data-v="3">How players score</button></div><div style="font-size:15px">
  <p><b>Live scores.</b> Points come in while each match is being played and update every 30 seconds. They are provisional until the match ends, when the three most influential players get their 3, 2 and 1 bonus points and the scores become final. The playoffs aren't part of the league game.</p>
  <p><b>Rounds.</b> The league game is ${NUMW(NR)} rounds of 3 to 5 matches. A round finishes before the next one starts, so only one round is live at a time. Most teams play once a round; some play twice and some not at all, and the team screen shows who.</p>
  <p><b>My team.</b> Two views. This round: your points as the matches are played. If a starter's games are done and he didn't play, bring on a bench player or transfer out anyone who hasn't played yet; if you do nothing, your first bench player who has played comes on automatically, and a spare all-rounder can cover a bowler. Next round: start from this round's team and make your changes. It locks at the first ball of the next round's first match.</p>
@@ -1168,6 +1195,39 @@ function dHow(){return `<h2>How it works</h2><div style="font-size:15px">
  <p><b>Transfers.</b> Unlimited before round 1. Then each round has ${FREE_TR} free transfers, which don't carry over. Use them on next round's team, or during a round: while a round is being played you can sell a player who hasn't played yet, or was left out of his XI, for one whose match that round is still to come. An in-round transfer counts only against that round and stays in your squad for the rounds after. Each extra transfer costs ${HIT} points or Rs ${PAYFEE}.</p>
  <p><b>Match day.</b> A game for every match, open to everyone. Pick eleven from the two squads, Rs 85m, at most 7 from one side. When the XIs are named at the toss, make up to ${MCHANGES} free changes before the first ball.</p>
  <p><b>Match games.</b> Inside each match: Rs 50 to pick your top three, Rs 100 for five, Rs 200 to enter your match eleven. 80% of entries is paid out to the top three.</p></div>`}
+/* ---------- how to play: a short walkthrough for new players, reopened any time from How to play ---------- */
+const exRow=(lbl,s)=>{const r=baseRows(s);const t=r.reduce((a,x)=>a+x[2],0);return `<div class="tex"><b>${lbl}</b><table class="bk"><tbody>${r.map(([a,b,c])=>`<tr><td>${a}</td><td>${esc(String(b))}</td><td>${sgn(c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td>${fmt(t)}</td></tr></tfoot></table></div>`};
+function tutSlides(){const ex1={r:34,b:20,out:1,w:0,o:0,rc:0,m:0,ct:1,st:0,ro:0,f:3,s6:2},ex2={r:4,b:6,out:1,w:2,o:4,rc:24,m:0,ct:0,st:0,ro:0,f:0,s6:0};
+  return[
+  ['Welcome','Two games in one',`<p>Super Fantasy T20 follows the real ${esc(ED.short)} matches, live.</p>
+   <div class="tcards"><div><b>The league</b><span>One squad for the whole season. Your players score in every match they play, round after round.</span></div>
+   <div><b>Match day</b><span>A one-match game. Pick eleven from the two teams playing, then enter that match's contests.</span></div></div>`],
+  ['Your squad','Fifteen players, Rs 100m',`<p>Pick <b>2 keepers, 5 batters, 4 all-rounders and 4 bowlers</b>, with no more than ${TEAMCAP} from one team. Stars cost up to Rs 12.5m and the cheapest players Rs 5.5m, so you'll need a mix.</p>
+   <p>Eleven of them play each round. The other four sit on your bench, in order.</p>`],
+  ['Rounds','Your eleven score for a whole round',`<p>The season is split into ${NUMW(NR)} rounds of a few matches each. Your team for a round <b>locks at the toss of its first match</b>.</p>
+   <p>Most teams play once a round. Some play <i class="gx2">2 games</i> and some have <i class="gx0">No game</i>. Look for these tags when you pick, because a player with two games can score twice.</p>`],
+  ['How players score','Points from every ball',`<table class="tpts"><tbody>
+   <tr><td>Playing in the XI</td><td>+1</td></tr><tr><td>Every 10 runs</td><td>+1</td></tr>
+   <tr><td>Strike rate, 10 balls or more</td><td>+3 over 200, +2 over 175, +1 over 150, −1 under 110, −2 under 100</td></tr>
+   <tr><td>Each wicket</td><td>+3</td></tr><tr><td>Each maiden</td><td>+1</td></tr>
+   <tr><td>Economy, 2 overs or more</td><td>+2 under 6, +1 up to 8, −1 over 10, −2 over 12</td></tr>
+   <tr><td>Catch, stumping or run out</td><td>+1 each</td></tr>
+   <tr><td>Most influential players in the match</td><td>+3, +2, +1</td></tr></tbody></table>
+   <p class="mute" style="font-size:13.5px">The bonus goes to the three players who did most to win or turn the match, worked out when it ends.</p>`],
+  ['Two examples','What a good day looks like',`<div class="texs">${exRow('A batter: 34 off 20 balls and a catch',ex1)}${exRow('A bowler: 4 overs, 2 for 24',ex2)}</div>
+   <p class="mute" style="font-size:13.5px">Points come in live while the match is on, updating every 30 seconds, and become final when it ends.</p>`],
+  ['Captain and bench','Double points, and cover',`<p><b>Your captain scores double.</b> If he doesn't play, your vice-captain scores double instead.</p>
+   <p>If a starter doesn't play, your <b>first bench player who has played</b> comes on automatically, as long as your eleven keeps 1 keeper, 3 batters, 1 all-rounder and 3 bowlers. A spare all-rounder can cover a bowler. You can also choose the swap yourself.</p>`],
+  ['Transfers','Change your team',`<p>Before round 1, transfers are free and unlimited. After that you get <b>${FREE_TR} free transfers a round</b>, and they don't carry over. Each extra one costs ${HIT} points or Rs ${PAYFEE}.</p>
+   <p>During a round you can still swap out a player who hasn't played yet, or was left out of his XI, for one whose match is still to come.</p>`],
+  ['Match day','A game for every match',`<p>Pick eleven from the two squads: <b>Rs ${MBUDGET}m, no more than 7 from one side</b>, and a captain. When the XIs are named at the toss you get ${MCHANGES} free changes before the first ball.</p>
+   <p>Then enter that match's contests: Rs 50 to pick your top three, Rs 100 for five, Rs 200 for your full eleven. The top three in each contest share the prize money.</p>`]]}
+function dTut(){const L=tutSlides(),i=Math.min(V.tut||0,L.length-1),[k,h,body]=L[i],first=!S.tutSeen;
+  return `<div class="tnav" role="tablist">${L.map((x,j)=>`<button role="tab" aria-selected="${j===i}" class="${j===i?'on':''}" data-a="tutgo" data-v="${j}" aria-label="${esc(x[0])}"></button>`).join('')}</div>
+  <div class="kick" style="color:var(--blue)">${i+1} of ${L.length}: ${esc(k)}</div><h2>${esc(h)}</h2><div class="tbody">${body}</div>
+  <div class="acts">${i?`<button class="btn" data-a="tutgo" data-v="${i-1}">Back</button>`:first?`<button class="btn" data-a="tutend">Skip</button>`:`<button class="btn" data-a="how">Full rules</button>`}
+   ${i<L.length-1?`<button class="btn pri" data-a="tutgo" data-v="${i+1}">Next</button>`:`<button class="btn pri" data-a="tutend">${first?'Make my team':'Done'}</button>`}</div>
+  ${!first?`<div class="tjump">${L.map((x,j)=>`<button class="chip${j===i?' on':''}" data-a="tutgo" data-v="${j}">${esc(x[0])}</button>`).join('')}</div>`:''}`}
 function dOnboard(){const u=V.ob||(V.ob={name:'',team:'',fav:null,country:'Pakistan'});
   return `<div class="kick" style="color:var(--blue)">Welcome</div><h2>Make your team</h2>
   ${window.CRIZO_AUTH&&!NET.on?`<div class="note lime" style="margin:6px 0 10px"><b>Sign in to play against your friends.</b> Your team is saved to your Google account and you show up on the shared leaderboard.<div style="margin-top:8px"><button class="btn pri sm" data-a="signin">${NET.ready?'Sign in with Google':'Checking sign-in…'}</button></div></div>`:''}
@@ -1184,14 +1244,14 @@ const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.
 function render(){lockRounds();
   const top=document.getElementById('top');
   top.innerHTML=`<div class="topin"><div class="wm">Super Fantasy <span class="t20">T20</span><small>${esc(ED.short)}</small></div><nav class="dnav">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav><span class="sp"></span>
-   ${window.CRIZO_AUTH&&!NET.on&&NET.ready?`<button class="btn sm pri" data-a="signin" style="border-radius:999px">Sign in</button>`:''}<button class="btn sm" data-a="how" style="border-radius:999px">Rules</button><button class="wal" data-a="wallet"><i>Rs</i><b>${Math.round(S.wallet.bal).toLocaleString('en-US')}</b></button></div>`;
+   ${window.CRIZO_AUTH&&!NET.on&&NET.ready?`<button class="btn sm pri" data-a="signin" style="border-radius:999px">Sign in</button>`:''}<button class="btn sm" data-a="tut" style="border-radius:999px">How to play</button><button class="wal" data-a="wallet"><i>Rs</i><b>${Math.round(S.wallet.bal).toLocaleString('en-US')}</b></button></div>`;
   document.getElementById('bnav').innerHTML=TABS.map(([k,l,ic])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${ic}${l}</button>`).join('');
   const app=document.getElementById('app');
   app.innerHTML=V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg();
-  const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?{t:'ob'}:null);
-  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='pick'?dPick(d.role):dOnboard();
-    dl.innerHTML=`<div class="scrim" data-a="${d.t==='ob'?'':'close'}"><div class="sheet" role="dialog" aria-modal="true">${d.t==='ob'?'':`<button class="x" data-a="close" aria-label="Close">×</button>`}${inner}</div></div>`;document.body.style.overflow='hidden'}
-  else{dl.innerHTML='';document.body.style.overflow=''}
+  const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
+  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='pick'?dPick(d.role):dOnboard();
+    const lockd=d.t==='ob'||(d.t==='tut'&&!S.tutSeen);const same=render.lastDlg===d.t;render.lastDlg=d.t;dl.innerHTML=`<div class="scrim" data-a="${lockd?'':'close'}"><div class="sheet${d.t==='tut'?' tut':''}${same?' still':''}" role="dialog" aria-modal="true">${lockd?'':`<button class="x" data-a="close" aria-label="Close">×</button>`}${inner}</div></div>`;document.body.style.overflow='hidden'}
+  else{dl.innerHTML='';document.body.style.overflow='';render.lastDlg=null}
   document.getElementById('toast').innerHTML=V.toast?`<div class="toast" role="status">${V.toast}</div>`:'';
 }
 
@@ -1199,8 +1259,11 @@ function render(){lockRounds();
 function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='tab'){let v=el.dataset.v,p=el.dataset.p;if(v==='lg'&&p==='points'){v='live';p=null}if(v==='live'){v='team';V.mode='live'}else if(v==='tr'){v='team';V.mode='next';V.nrv='tr'}else if(v==='team'){V.mode='next';V.nrv='team'}
     if(v==='lg'&&!p)p=V.ptab&&V.ptab!=='points'?V.ptab:'leagues';el={dataset:{v,p}};V.tab=v;V.dlg=null;V.subSel=null;if(el.dataset.p)V.ptab=el.dataset.p;if(V.tab==='match')V.mno=null;if(V.tab==='lg')V.lg=null;scrollTo(0,0);return render()}
-  if(a==='close'){if(d&&d.t==='ob')return;V.dlg=null;return render()}
+  if(a==='close'){if(d&&(d.t==='ob'||(d.t==='tut'&&!S.tutSeen)))return;V.dlg=null;return render()}
   if(a==='how'){V.dlg={t:'how'};return render()}
+  if(a==='tut'){V.tut=+(el.dataset.v||0);V.dlg={t:'tut'};return render()}
+  if(a==='tutgo'){V.tut=+el.dataset.v;V.dlg={t:'tut'};const sh=document.querySelector('.sheet');render();const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=0;return}
+  if(a==='tutend'){const was=S.tutSeen;S.tutSeen=true;save();V.tut=0;V.dlg=null;return render()}
   if(a==='wallet'){V.dlg={t:'wallet'};return render()}
   if(a==='topup'){credit(+el.dataset.v,'Top up (prototype)');save();const n=d&&d.need;V.dlg=n?null:{t:'wallet'};toast(`Added <b>${rs(+el.dataset.v)}</b> to your wallet.`);return}
   if(a==='obfav'){V.ob.fav=el.dataset.v;return render()}
