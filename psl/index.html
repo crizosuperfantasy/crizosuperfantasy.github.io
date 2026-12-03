@@ -646,6 +646,15 @@ details>summary{list-style-position:inside}
 .mprp{font-size:30px;line-height:1}
 .mpr.on .mprp{color:var(--lime)}
 .lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:5px;vertical-align:1px}
+
+/* banner: the name, then the promise, big */
+.herob .big{font-size:clamp(30px,8.5vw,52px);line-height:.95;margin-top:8px}
+.herob .big br{display:none}.herob .big .l{margin-left:.25em}
+.hbig{display:block;margin-top:14px;font-family:Garp;text-transform:uppercase;font-size:clamp(34px,10.5vw,64px);line-height:.92;letter-spacing:-.012em}
+.hbig span{display:block}
+.hbig span:nth-child(1){color:#fff}
+.hbig span:nth-child(2){color:var(--lime)}
+.hbig span:nth-child(3){color:var(--teal)}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1146,7 +1155,7 @@ function vHome(){
   const heroCta=!ready?'Make your team':editR()?`Adjust your round ${editR()} team`:'See your team';
   return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMOLBL?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMOLBL?', demo season':''}</span>`}
    <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
-   <span class="htag"><span>Pick fifteen</span><span>Play eleven</span><span>Score live</span></span>
+   <span class="hbig"><span>Pick fifteen.</span><span>Play eleven.</span><span>Score live.</span></span>
    <span class="hp">Rs 100m for fifteen players, ${NUMW(NR)} rounds, points live from every ball.</span>
    <span class="hcta">${esc(heroCta)}</span></button>
   ${contestBar()}
