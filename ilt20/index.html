@@ -525,6 +525,10 @@ details>summary{list-style-position:inside}
 .hlogo{display:flex;align-items:center;gap:12px}
 .hlogo img{height:54px;width:auto;display:block}
 .hlogo .kick{margin:0}
+.ovb{color:#c2410c;font-weight:600}
+.sum.over{background:#7a1f05}
+.sum.over span{color:#ffd9c7}
+.sum.over b.dn{color:#fff}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -631,11 +635,12 @@ let V={tab:'home',dlg:null,flt:{role:'ALL',team:'ALL',sort:'pts',q:'',max:''},su
 /* ---------- squad rules ---------- */
 const cost=ids=>ids.reduce((a,id)=>a+P[id].price,0);
 const counts=ids=>{const r={WK:0,BAT:0,AR:0,BOWL:0},t={};let e=0;ids.forEach(id=>{r[P[id].role]++;t[P[id].team]=(t[P[id].team]||0)+1;if(P[id].em)e++});return{r,t,e}};
-function whyNot(ids,p,budget=BUDGET){if(ids.includes(p.id))return'';const{r,t,e}=counts(ids);
+/* rules that stop a pick outright. Like FPL, going over budget doesn't stop you picking, only saving (auto pick passes a budget to stay inside it) */
+function whyNot(ids,p,budget){if(ids.includes(p.id))return'';const{r,t,e}=counts(ids);
   if(ids.length>=15)return'Squad full';if(EMIN_SQ&&!p.em&&15-ids.length<=EMIN_SQ-e)return`Keep ${EMIN_SQ-e} slot${EMIN_SQ-e>1?'s':''} for emerging players`;
   if(r[p.role]>=QUOTA[p.role])return`${RN[p.role][0]} full`;
   if((t[p.team]||0)>=TEAMCAP)return`Max ${TEAMCAP} from ${shortT(p.team)}`;
-  const left=budget-cost(ids);if(p.price>left+1e-9)return'Over budget';return''}
+  if(budget!=null){const left=budget-cost(ids);if(p.price>left+1e-9)return'Over budget'}return''}
 const squadOk=ids=>ids.length===15&&counts(ids).e>=EMIN_SQ&&new Set(ids).size===15&&RO.every(r=>counts(ids).r[r]===QUOTA[r])&&cost(ids)<=BUDGET+1e-9&&Object.values(counts(ids).t).every(v=>v<=TEAMCAP);
 const subShort=xi=>{const{r}=counts(xi);const b={...r,BOWL:r.BOWL+Math.max(0,r.AR-XIMIN.AR)};const k=RO.find(k=>b[k]<XIMIN[k]);return k?{k,n:b[k]}:null};
 const xiOk=xi=>{if(xi.length!==11)return false;const{r,e}=counts(xi);return e>=EMIN_XI&&RO.every(k=>r[k]>=XIMIN[k])};
@@ -1089,7 +1094,7 @@ function vTr(){const building=isBuilding();const n=editR();
   const ids=S.squad,left=BUDGET-cost(ids);const fl=V.flt;
   const list=sortPl(Object.values(P).filter(p=>(fl.role==='ALL'||p.role===fl.role||(fl.role==='EM'&&p.em))&&(fl.team==='ALL'||p.team===fl.team)&&(!fl.max||p.price<=+fl.max)&&(!fl.q||p.name.toLowerCase().includes(fl.q.toLowerCase()))),fl.sort,n);
   const pend=S.pend.length,free=preseason()?pend:Math.min(freeLeft(),pend),extra=pend-free;
-  const purse=`<div class="purse"><div class="pm ${left<0?'neg':''}"><b>${m(left)}</b><span>Money left</span></div>
+  const purse=`<div class="purse"><div class="pm ${left<0?'neg':''}"><b>${left<0?'−'+m(-left):m(left)}</b><span>${left<0?'Over budget, so this can\'t be saved yet':'Money left'}</span></div>
    <div><b>${ids.length}/15</b><span>Players</span></div>
    ${building?`<div><b>${Object.values(counts(ids).t).length?Math.max(...Object.values(counts(ids).t)):0}/${TEAMCAP}</b><span>Most from one team</span></div>`:`<div><b>${preseason()?'Free':Math.max(0,freeLeft()-pend)+' of '+FREE_TR}</b><span>${preseason()?'Until round 1':'Free left'}</span></div><div class="${extra?'hit':''}"><b>${extra?'-'+extra*HIT+' pts':'None'}</b><span>${extra?`${extra} extra, or Rs ${extra*PAYFEE}`:'Extra cost'}</span></div>`}</div>`;
   const panel=`<div id="plpanel"><div class="sech" style="margin:0"><h3 style="font-size:18px">Players</h3><span class="mute">${list.length} shown</span></div>
@@ -1098,14 +1103,14 @@ function vTr(){const building=isBuilding();const n=editR();
    <div class="fl3"><select class="inp" id="fteam" aria-label="Team"><option value="ALL">All teams</option>${Object.keys(T).map(t=>`<option value="${t}" ${fl.team===t?'selected':''}>${esc(T[t].name)}</option>`).join('')}</select>
    ${sortSel('fsort',fl.sort)}
    <select class="inp" id="fmax" aria-label="Maximum price"><option value="">Any price</option><option value="${Math.max(0,left).toFixed(1)}" ${fl.max&&+fl.max===+Math.max(0,left).toFixed(1)?'selected':''}>Up to what I have</option>${[12,11,10,9,8,7,6,5.5,5].filter(v=>v<MAXP&&v>=MINP).map(v=>`<option value="${v}" ${+fl.max===v?'selected':''}>Up to ${m(v)}</option>`).join('')}</select></div>
-   <div class="plist">${list.map(p=>{const on=ids.includes(p.id),w=whyNot(ids,p);return `<div class="pr${on?' on':''}"><span class="ph">${pic(p)}</span><button class="nm" data-a="pcard" data-id="${p.id}"><b>${esc(p.name)}${p.em?' <i class="emt">E</i>':''}${gpill(p.id)}</b><small>${shortT(p.team)}, ${RN[p.role][1]}${w&&!on?`, ${esc(w.toLowerCase())}`:''}</small>${gmTag(p)}</button><span class="pz">${m(p.price).replace('Rs ','')}<small>${fl.sort==='avg'?(avgPts(p.id)==null?'–':fmt(Math.round(avgPts(p.id)*10)/10))+' avg':fl.sort==='form'?fmt(formPts(p.id))+' last 3':fl.sort==='sel'?selPct(p.id)+'%':fmt(seasonPts(p.id))+' pts'}</small></span>
+   <div class="plist">${list.map(p=>{const on=ids.includes(p.id),w=whyNot(ids,p);return `<div class="pr${on?' on':''}"><span class="ph">${pic(p)}</span><button class="nm" data-a="pcard" data-id="${p.id}"><b>${esc(p.name)}${p.em?' <i class="emt">E</i>':''}${gpill(p.id)}</b><small>${shortT(p.team)}, ${RN[p.role][1]}${w&&!on?`, ${esc(w.toLowerCase())}`:!on&&p.price>left+1e-9?', <span class="ovb">puts you over budget</span>':''}</small>${gmTag(p)}</button><span class="pz">${m(p.price).replace('Rs ','')}<small>${fl.sort==='avg'?(avgPts(p.id)==null?'–':fmt(Math.round(avgPts(p.id)*10)/10))+' avg':fl.sort==='form'?fmt(formPts(p.id))+' last 3':fl.sort==='sel'?selPct(p.id)+'%':fmt(seasonPts(p.id))+' pts'}</small></span>
      <button class="ad${on?' rm':''}" data-a="${on?'rel':'add'}" data-id="${p.id}" ${!on&&w?'disabled':''} aria-label="${on?'Release':'Add'} ${esc(p.name)}">${on?'×':'+'}</button></div>`}).join('')||'<div class="note">No players match. Clear a filter.</div>'}</div></div>`;
   return `<div class="sech"><h2>${building?'Build your squad':`Round ${n??''} transfers`}</h2><span class="mute">${building?'Fifteen players, Rs 100m':`Changes to your team for round ${n??'–'}`}</span></div>
   ${purse}
   ${building?`<div class="note" style="margin-bottom:12px">Pick 2 keepers, 5 batters, 4 all-rounders and 4 bowlers, at most ${TEAMCAP} from one team. Tap an empty shirt to see players for that spot.</div>`
    :`<p class="mute" style="margin:0 2px 12px;font-size:14px">${preseason()?'Transfers are free and unlimited until round 1 starts.':`${FREE_TR} free transfers a round, they don't carry over. Each one over costs ${HIT} points or Rs ${PAYFEE}, you choose when you confirm.`} Tap a player on the pitch to release him.</p>`}
   <div class="trgrid"><div>${squadPitch(ids)}<div class="row" style="margin-top:12px">${building?`<button class="btn" data-a="autosq">Auto pick</button>`:''}<button class="btn" data-a="resetsq" ${(!building&&!S.base)?'disabled':''}>${building?'Clear':'Undo transfers'}</button>${!building&&preseason()?`<button class="btn" data-a="relall">Release all</button>`:''}</div>${!building&&preseason()?`<p class="mute" style="font-size:13px;margin:8px 2px 0">Before round 1 locks you can release your whole squad and start again for free.</p>`:''}</div>${panel}</div>
-  <div class="sum"><div style="flex:1"><b class="${left<0?'dn':''}">${m(left)}</b><span>left, ${ids.length}/15 players${extra?`, ${extra} extra transfer${extra>1?'s':''}`:''}</span></div>
+  <div class="sum${left<0?' over':''}"><div style="flex:1"><b class="${left<0?'dn':''}">${left<0?'−'+m(-left):m(left)}</b><span>${left<0?`over budget. Swap in someone cheaper to ${building?'save your squad':'confirm'}`:`left, ${ids.length}/15 players${extra?`, ${extra} extra transfer${extra>1?'s':''}`:''}`}</span></div>
    ${building?`<button class="btn pri" data-a="savesq" ${squadOk(ids)?'':'disabled'}>Save squad</button>`:`<button class="btn pri" data-a="conftr" ${squadOk(ids)&&pend?'':'disabled'}>Confirm ${pend||''} transfer${pend===1?'':'s'}</button>`}</div>`}
 
 /* fixtures, round by round, like the FPL fixtures page */
