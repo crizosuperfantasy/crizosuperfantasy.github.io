@@ -18,6 +18,15 @@ service cloud.firestore {
       allow create: if isOwner() || isMember();
       allow update, delete: if false;
     }
+    // Super Fantasy T20 league games (ILT20, Big Bash): one document per manager, anyone can read the table
+    match /sft20_ilt20/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /sft20_bbl/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
     match /edition/{id} {
       allow read: if true;
       allow write: if isOwner();
