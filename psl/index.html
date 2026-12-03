@@ -1546,7 +1546,12 @@ const NI={
  match:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10.5"/><path d="M7.2 6.3c4.2 3.6 4.2 11.8 0 15.4"/><path d="M10.6 8.6l1.8-.9M11.6 12.2h2M11.6 15.8h2M10.6 19.4l1.8.9" stroke-width="1.6"/></svg>',
  lg:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24V11.5h8V24M3.5 24v-7.5H10M18 24v-9.5h6.5V24M2.5 24h23"/><path d="m14 4.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg>'};
 const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],['lg','Leagues',I.lg]];
+/* keep your place when the page redraws: the window, the player list and other scrolling boxes stay where they were */
+const KEEPS=['#plpanel','.sheet','.rhist','.fxgrid','.plist'];
 function render(){lockRounds();CHM={};GM_={};
+  const sameView=render._v===V.tab+'|'+V.mode+'|'+V.nrv,wy=scrollY;
+  const kept=sameView?KEEPS.flatMap(sel=>[...document.querySelectorAll(sel)].map((e,i)=>[sel,i,e.scrollTop,e.scrollLeft])):[];
+  render._v=V.tab+'|'+V.mode+'|'+V.nrv;
   const top=document.getElementById('top');
   top.innerHTML=`<div class="topin"><div class="wm">Super Fantasy <span class="t20">T20</span><small>${esc(ED.short)}</small></div><nav class="dnav">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${NI[k]}${l}</button>`).join('')}</nav><span class="sp"></span>
    ${window.CRIZO_AUTH&&!NET.on&&NET.ready?`<button class="btn sm pri" data-a="signin" style="border-radius:999px">Sign in</button>`:''}<button class="btn sm" data-a="tut" style="border-radius:999px">How to play</button><button class="wal" data-a="wallet"><i>Rs</i><b>${Math.round(S.wallet.bal).toLocaleString('en-US')}</b></button></div>`;
@@ -1556,6 +1561,7 @@ function render(){lockRounds();CHM={};GM_={};
   document.getElementById('bnav').innerHTML=`<div class="dock">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-current="${V.tab===k?'page':'false'}"><span class="ni">${NI[k]}${badge(k)}</span><span class="nl">${l}</span></button>`).join('')}</div>`;
   const app=document.getElementById('app');
   app.innerHTML=V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg();if(V.tab==='home')cbScroll(V.cb||0,false);
+  if(V.noKeep){V.noKeep=false}else if(sameView){const restore=()=>{kept.forEach(([sel,i,t,l])=>{const e=document.querySelectorAll(sel)[i];if(e){e.scrollTop=t;e.scrollLeft=l}});if(Math.abs(scrollY-wy)>1)scrollTo(0,wy)};restore();requestAnimationFrame(restore)}
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
   if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='pick'?dPick(d.role):dOnboard();
     const lockd=d.t==='ob'||(d.t==='tut'&&!S.tutSeen);const same=render.lastDlg===d.t;render.lastDlg=d.t;dl.innerHTML=`<div class="scrim" data-a="${lockd?'':'close'}"><div class="sheet${d.t==='tut'?' tut':''}${same?' still':''}" role="dialog" aria-modal="true">${lockd?'':`<button class="x" data-a="close" aria-label="Close">×</button>`}${inner}</div></div>`;document.body.style.overflow='hidden'}
@@ -1570,7 +1576,7 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='close'){if(d&&(d.t==='ob'||(d.t==='tut'&&!S.tutSeen)))return;V.dlg=null;return render()}
   if(a==='how'){V.dlg={t:'how'};return render()}
   if(a==='tut'){V.tut=+(el.dataset.v||0);V.dlg={t:'tut'};return render()}
-  if(a==='tutgo'){V.tut=+el.dataset.v;V.dlg={t:'tut'};const sh=document.querySelector('.sheet');render();const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=0;return}
+  if(a==='tutgo'){V.tut=+el.dataset.v;V.dlg={t:'tut'};V.noKeep=true;const sh=document.querySelector('.sheet');render();const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=0;return}
   if(a==='tutend'){const was=S.tutSeen;S.tutSeen=true;save();V.tut=0;V.dlg=null;return render()}
   if(a==='wallet'){V.dlg={t:'wallet'};return render()}
   if(a==='topup'){credit(+el.dataset.v,'Top up (prototype)');save();const n=d&&d.need;V.dlg=n?null:{t:'wallet'};toast(`Added <b>${rs(+el.dataset.v)}</b> to your wallet.`);return}
@@ -1590,14 +1596,14 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='subx'){V.subSel=null;return render()}
   if(a==='subto'){const s=V.subSel,n=rsel();V.subSel=null;if(!canSwapR(n,s,id))return render();
     fwd(n,(L,k)=>swapIn(L,s,id,k));save();toast('Substitution made.');return}
-  if(a==='trn'){const r=P[id].role;relPlayer(id);V.tab='team';V.mode='next';V.nrv='tr';V.flt.role=r;V.dlg=null;render();const pp=document.getElementById('plpanel');if(pp)pp.scrollIntoView({block:'start'});return}
+  if(a==='trn'){const r=P[id].role;relPlayer(id);V.tab='team';V.mode='next';V.nrv='tr';V.flt.role=r;V.dlg=null;V.noKeep=true;render();const pp=document.getElementById('plpanel');if(pp)pp.scrollIntoView({block:'start'});return}
   if(a==='rel'){relPlayer(id);if(d&&d.t==='p')V.dlg=null;return render()}
   if(a==='add'||a==='addc'){addPlayer(id);if(a==='addc')V.dlg=null;return render()}
   if(a==='trmode'){V.trmode=el.dataset.v;return render()}
   if(a==='pickrole'){V.pk={team:'ALL',sort:'pts',q:''};V.dlg={t:'pick',role:el.dataset.v};return render()}
   if(a==='addpk'){const p=P[id];addPlayer(id);const more=S.squad.filter(x=>P[x].role===p.role).length<QUOTA[p.role];V.dlg=more&&S.squad.includes(id)?{t:'pick',role:p.role}:null;if(S.squad.includes(id))toast(`<b>${esc(p.name)}</b> added.`);else render();return}
   if(a==='trv'){V.trv=el.dataset.v;return render()}
-  if(a==='frole'){V.flt.role=el.dataset.v;render();if(el.dataset.jump){const pp=document.getElementById('plpanel');if(pp&&NARROW())pp.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(a==='frole'){V.flt.role=el.dataset.v;if(el.dataset.jump)V.noKeep=true;render();if(el.dataset.jump){const pp=document.getElementById('plpanel');if(pp&&NARROW())pp.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(a==='autosq'){const ids=autoSquad(Date.now()%100000);if(ids){S.squad=ids;toast('Auto picked fifteen. Swap anyone you like.')}return render()}
   if(a==='relall'){if(!preseason())return;if(!window.confirm('Release all fifteen players and build your squad again? This is free until round 1 locks.'))return;
     S.squad=[];S.xi=[];S.bench=[];S.c=S.vc=null;S.pend=[];S.out=[];S.base=null;S.rt={};save();V.tab='team';V.mode='next';V.nrv='tr';V.flt.role='ALL';scrollTo(0,0);toast('Squad released. Pick your fifteen again.');return}
