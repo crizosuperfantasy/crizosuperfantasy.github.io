@@ -485,6 +485,26 @@ details>summary{list-style-position:inside}
 .cbdots button{width:8px;height:8px;border-radius:50%;border:0;background:#c5d0d2;padding:0;cursor:pointer}
 .cbdots button.on{background:var(--iron);width:20px;border-radius:4px}
 @media (min-width:900px){.cbc{flex-basis:300px}}
+/* bottom dock, in the brand's colours: iron body, spine-coloured top edge, lime for where you are */
+@media(max-width:820px){
+  .bnav{display:block;background:none;left:0;right:0;bottom:0;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+  .dock{pointer-events:auto;position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--iron);border-radius:22px;padding:7px 6px;box-shadow:0 10px 30px rgba(20,30,35,.28);overflow:hidden}
+  .dock::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#AAFF3C,#00D2A9 40%,#067E97 62%,#69479C 80%,#FF4500)}
+  .dock button{border:0;background:none;color:#8fa3a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 0 6px;border-radius:16px;min-height:54px;transition:background .18s,color .18s}
+  .dock .ni{position:relative;display:block;width:26px;height:26px}
+  .dock .ni svg{width:26px;height:26px;display:block}
+  .dock .nl{font-size:11px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+  .dock button.on{background:var(--lime);color:var(--iron)}
+  .dock button.on .nl{font-family:Garp;text-transform:uppercase;font-size:10.5px;letter-spacing:0}
+  .dock button:not(.on):active{background:#1f2d33}
+  .nbd{position:absolute;top:-3px;right:-6px;font-style:normal}
+  .nbd.n{min-width:16px;height:16px;border-radius:8px;background:var(--teal);color:var(--iron);font-family:Garp;font-size:10px;line-height:16px;text-align:center;padding:0 3px;border:2px solid var(--iron)}
+  .dock button.on .nbd.n{border-color:var(--lime)}
+  .nbd.live{width:10px;height:10px;border-radius:50%;background:var(--or);border:2px solid var(--iron);top:-1px;right:-3px}
+  .dock button.on .nbd.live{border-color:var(--lime)}
+  main{padding-bottom:104px!important}
+}
+@media(max-width:820px) and (prefers-reduced-motion:no-preference){.nbd.live{animation:nbp 1.6s ease-in-out infinite}@keyframes nbp{50%{box-shadow:0 0 0 5px rgba(255,69,0,.25)}}}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -848,7 +868,7 @@ const I={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg>',
  tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
- match:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5 7c3 2 3 8 0 10M19 7c-3 2-3 8 0 10"/></svg>',
+ match:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10.5"/><path d="M7.2 6.3c4.2 3.6 4.2 11.8 0 15.4"/><path d="M10.6 8.6l1.8-.9M11.6 12.2h2M11.6 15.8h2M10.6 19.4l1.8.9" stroke-width="1.6"/></svg>',
  fx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  lg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
  prof:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -1283,12 +1303,22 @@ function dOnboard(){const u=V.ob||(V.ob={name:'',team:'',fav:null,country:'Pakis
   <div class="acts" style="grid-template-columns:1fr"><button class="btn pri" data-a="obgo">Start picking</button></div>`}
 
 /* ---------- render ---------- */
+/* bottom dock icons, drawn in the brand's line style: the ground and pitch from the hero, a shirt, the fixture card, a seamed ball, a podium */
+const NI={
+ home:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="14.5" rx="12" ry="9.5"/><rect x="11.5" y="8.5" width="5" height="12" rx=".8"/><path d="M11.5 11h5M11.5 18h5"/></svg>',
+ team:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5 5 6.6 2.6 11.4l3.6 2.2 1.8-2.2V24h12V11.4l1.8 2.2 3.6-2.2L23 6.6l-5-2.1c-.6 1.8-2.2 3-4 3s-3.4-1.2-4-3Z"/><path d="M11.8 15.5h4.4M11.8 19h4.4"/></svg>',
+ fx:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="18" rx="4"/><path d="M4 11.5h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="17" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="17" r="1.3" fill="currentColor" stroke="none"/><path d="M13 17h2"/></svg>',
+ match:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10.5"/><path d="M7.2 6.3c4.2 3.6 4.2 11.8 0 15.4"/><path d="M10.6 8.6l1.8-.9M11.6 12.2h2M11.6 15.8h2M10.6 19.4l1.8.9" stroke-width="1.6"/></svg>',
+ lg:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24V11.5h8V24M3.5 24v-7.5H10M18 24v-9.5h6.5V24M2.5 24h23"/><path d="m14 4.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg>'};
 const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],['lg','Leagues',I.lg]];
 function render(){lockRounds();
   const top=document.getElementById('top');
   top.innerHTML=`<div class="topin"><div class="wm">Super Fantasy <span class="t20">T20</span><small>${esc(ED.short)}</small></div><nav class="dnav">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav><span class="sp"></span>
    ${window.CRIZO_AUTH&&!NET.on&&NET.ready?`<button class="btn sm pri" data-a="signin" style="border-radius:999px">Sign in</button>`:''}<button class="btn sm" data-a="tut" style="border-radius:999px">How to play</button><button class="wal" data-a="wallet"><i>Rs</i><b>${Math.round(S.wallet.bal).toLocaleString('en-US')}</b></button></div>`;
-  document.getElementById('bnav').innerHTML=TABS.map(([k,l,ic])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${ic}${l}</button>`).join('');
+  /* little signals on the dock: a pulsing dot when your round is being played, and how many match contests are open */
+  const liveDot=liveRs().length&&S.rt[liveRs()[0]],openN=FX.filter(f=>!played(f.no)).length,inPlayM=FX.some(f=>inPlay(f.no));
+  const badge=k=>k==='team'&&liveDot?'<i class="nbd live" aria-label="Round live"></i>':k==='match'&&inPlayM?'<i class="nbd live" aria-label="Match live"></i>':k==='match'&&openN?`<i class="nbd n">${Math.min(openN,9)}</i>`:'';
+  document.getElementById('bnav').innerHTML=`<div class="dock">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-current="${V.tab===k?'page':'false'}"><span class="ni">${NI[k]}${badge(k)}</span><span class="nl">${l}</span></button>`).join('')}</div>`;
   const app=document.getElementById('app');
   app.innerHTML=V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg();if(V.tab==='home')cbScroll(V.cb||0,false);
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
