@@ -598,6 +598,16 @@ details>summary{list-style-position:inside}
 .cbc .tag.open{box-shadow:0 0 0 0 rgba(170,255,60,.5)}
 @media (prefers-reduced-motion:no-preference){.cbc .tag.open,.tag.toss{animation:tagp 2.4s ease-in-out infinite}@keyframes tagp{50%{box-shadow:0 0 0 4px rgba(170,255,60,.18)}}}
 .mrow b{font-family:Garp;font-weight:400;text-transform:uppercase;font-size:16px;line-height:1.05;letter-spacing:0}
+/* past rounds strip */
+.rhist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.rhist::-webkit-scrollbar{display:none}
+.rhist button{flex:0 0 auto;min-width:64px;border:0;border-radius:14px;background:#fff;color:var(--iron);padding:8px 10px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.rhist b{font-family:Garp;font-weight:400;font-size:12px;color:var(--mute)}
+.rhist span{font-family:Garp;font-size:20px;line-height:1}
+.rhist small{font-size:11px;color:var(--mute)}
+.rhist button.lv small{color:#c2410c;font-weight:700}
+.rhist button.on{background:var(--iron);color:#fff;box-shadow:none}
+.rhist button.on b,.rhist button.on small{color:var(--lime)}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1246,8 +1256,10 @@ function vLg(){const t=V.ptab&&V.ptab!=='points'?V.ptab:'leagues';
   return `<div class="sech"><h2>Leagues</h2><span class="mute">Tables, your contests and your season</span></div><div class="tabs">${[['leagues','Tables'],['contests','My contests'],['career','My season']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>
   ${t==='leagues'?(V.lg?vBoard():vLeagues()):t==='contests'?vContests():vCareer()}`}
 /* Live: the rounds being played. Your points, bench swaps and in-round transfers */
-function vLive(){const L=liveRs();
-  return `${L.length?'':`<div class="note" style="margin-bottom:12px">${editR()?`Round ${shownR()} is finished. Round ${editR()} starts ${esc(when(firstMatch(editR())))}: set it up under Round ${editR()}, next.`:'The league stage is over.'}</div>`}
+function vLive(){const L=liveRs();const opened=RNDS.filter(n=>rOpen(n)&&S.rt[n]);const cur=opened.includes(shownR())?shownR():opened[opened.length-1];const pv=V.pv&&opened.includes(V.pv)?V.pv:cur;
+  /* every round you've played, one tap away */
+  const strip=opened.length>1?`<div class="rhist" role="tablist" aria-label="Your rounds">${opened.map(k=>{const sc=myScore(k);return `<button role="tab" aria-selected="${k===pv}" class="${k===pv?'on':''}${!rClosed(k)?' lv':''}" data-a="pv" data-v="${k}"><b>R${k}</b><span>${sc?fmt(sc.total):'–'}</span><small>${rClosed(k)?'Final':'Live'}</small></button>`}).join('')}</div>`:'';
+  return `${strip}${pv!==cur?`<div class="note" style="margin-bottom:12px">You're looking back at round ${pv}. <button class="btn sm" data-a="pv" data-v="${cur}">Back to round ${cur}</button></div>`:L.length?'':`<div class="note" style="margin-bottom:12px">${editR()?`Round ${shownR()} is finished. Round ${editR()} starts ${esc(when(firstMatch(editR())))}: set it up under Round ${editR()}, next.`:'The league stage is over.'}</div>`}
   ${vPoints()}`}
 /* My team: one toggle, the round being played and the round coming next */
 function vMyTeam(){if(isBuilding())return vTr();const nowN=RNDS.some(n=>rOpen(n)&&S.rt[n])?shownR():null,nx=editR();
@@ -1261,7 +1273,7 @@ function vNext(){if(isBuilding())return vTr();const n=editR();const v=V.nrv==='t
   return `<div class="seg" role="tablist" style="margin-bottom:12px">${[['team','Team'],['tr',`Transfers, ${preseason()?'unlimited':trLeft(n)+' free'}`]].map(([k,l])=>`<button role="tab" aria-selected="${v===k}" class="${v===k?'on':''}" data-a="nrv" data-v="${k}">${l}</button>`).join('')}</div>
   ${v==='tr'?vTr():vTeam()}`}
 function vPoints(){if(S.squad.length!==15)return needSquad();const opened=RNDS.filter(n=>rOpen(n)&&S.rt[n]);if(!opened.length)return `<div class="empty">Your round 1 points show here once round 1 starts. Until then, set your team in Next round.</div>`;
-  const n=opened.includes(shownR())?shownR():opened[opened.length-1];V.pr=n;const s=myScore(n);const by=new Map(s.rows.map(r=>[r.id,r]));
+  const cur=opened.includes(shownR())?shownR():opened[opened.length-1];const n=V.pv&&opened.includes(V.pv)?V.pv:cur;V.pr=n;const s=myScore(n);const by=new Map(s.rows.map(r=>[r.id,r]));
   const val=id=>{const r=by.get(id);const st=r?r.s:rStatus(id,n);if(st==='todo')return gwShort(id,n);if(st==='in')return fmt(r?r.p*r.x:rPts(n,id));return 'Out'};
   val.cls=id=>{const r=by.get(id);const st=r?r.s:rStatus(id,n);return st==='todo'?'ir':st==='in'?(r?'':'ir'):'or'};
   const rows=table(null,n);const avg=Math.round(rows.reduce((a,r)=>a+r.gw,0)/rows.length);
@@ -1556,6 +1568,7 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='ptab'){V.ptab=el.dataset.v;V.lg=null;return render()}
   if(a==='pgw'){V.pr=+el.dataset.v;return render()}
   if(a==='fxr'){V.fxr=Math.min(NR,Math.max(1,+el.dataset.v));return render()}
+  if(a==='pv'){V.pv=+el.dataset.v;return render()}
   if(a==='mode'){V.mode=el.dataset.v;V.subSel=null;scrollTo(0,0);return render()}
   if(a==='lgo'&&V.ptab!=='leagues')V.ptab='leagues';
   if(a==='signin'){window.CRIZO_AUTH&&window.CRIZO_AUTH.signIn();return}
