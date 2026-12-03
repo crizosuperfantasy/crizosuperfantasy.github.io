@@ -27,6 +27,15 @@ service cloud.firestore {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == uid;
     }
+    match /sft20_psl/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    // Mock PSL season clock: everyone reads it, only the organiser moves it
+    match /sft20_psl_meta/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     match /edition/{id} {
       allow read: if true;
       allow write: if isOwner();

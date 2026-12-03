@@ -532,8 +532,9 @@ details>summary{list-style-position:inside}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* Crizo Firebase project: Google sign-in and the shared table */
+window.OWNER_EMAILS=['qasimabbasakhtar@gmail.com'];
 const FIREBASE_CONFIG={apiKey:"AIzaSyCnpSUGruozvul2soxY9PaPWFOKFCgYzlM",authDomain:"crizo-super-fantasy.firebaseapp.com",projectId:"crizo-super-fantasy",storageBucket:"crizo-super-fantasy.firebasestorage.app",messagingSenderId:"295712414102",appId:"1:295712414102:web:0ddbddc63ad2f504fca5b7"};
-(function(){if(!window.firebase)return;firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+(function(){if(!window.firebase)return;firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();window.CRIZO_FS=fs;
   let done;const ready=new Promise(r=>done=r);auth.onAuthStateChanged(u=>{window.CRIZO_USER=u;done(u)});
   window.CRIZO_AUTH={signIn:()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>{if(e&&e.code!=='auth/popup-closed-by-user')alert('Google sign-in did not finish: '+(e.message||e))}),
     signOut:()=>auth.signOut().then(()=>location.reload())};
@@ -547,10 +548,12 @@ const T=D.T,FX=D.FX.filter(f=>!f.po);
 const ED={label:D.label||'Big Bash League 2026-27',short:D.short||'BBL'};
 const NUMW=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
 const FEED=(window.SFT20_FEED||'https://sft20-live.qasimabbasakhtar.workers.dev').replace(/\/+$/,'');
-const DEMO=/[?&]demo\b/.test(location.search);     /* ?demo runs a made-up season with a season clock, for testing and focus groups */
+const SIM=D.mode==='sim';                           /* Mock PSL: simulated matches revealed on a season clock */
+const DEMOLBL=/[?&]demo\b/.test(location.search);
+const DEMO=SIM||DEMOLBL;     /* ?demo runs a made-up season with a season clock, for testing and focus groups */
 /* no emerging-player rule in the BBL edition */
-const EMIN_SQ=0,EMIN_XI=0,FLOOR=5.5;
-const P={};D.players.forEach(([id,name,team,role,price,ph,os])=>{P[id]={id,name,team,role,em:false,os:!!os,price,ph:false}});
+const EMIN_SQ=(D.emin||[0,0])[0],EMIN_XI=(D.emin||[0,0])[1],FLOOR=5.5;
+const P={};D.players.forEach(([id,name,team,role,price,ph,os,em])=>{P[id]={id,name,team,role,em:!!em,os:!!os,price,ph:!!ph}});
 /* live match state, filled from the feed (or the demo clock): status, toss, XIs, scorecard */
 const MATCH={};
 /* online: Google sign-in and the shared table on the Crizo Firebase project (only on the hosted site) */
@@ -575,10 +578,10 @@ const sur=n=>{const w=n.split(' ');if(w.length<2)return n;const l=w[w.length-1];
 const splitName=n=>{const w=n.split(' ');if(w.length<2)return['',n];return[w.slice(0,-1).join(' '),w[w.length-1]]};
 const ordn=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 /* plain kits in each team's colours, drawn here, so no club artwork is used */
-const KITC={};const kit=t=>{if(KITC[t])return KITC[t];const c=(T[t]||{c1:'#9aa',c2:'#334'});
+const KITC={};const kit=t=>{if(D.kitImg&&T[t])return`img/kit-${t}.webp`;if(KITC[t])return KITC[t];const c=(T[t]||{c1:'#9aa',c2:'#334'});
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M22 3 L10 7 L1 19 L9 24 L14 18 L14 54 L46 54 L46 18 L51 24 L59 19 L50 7 L38 3 Q30 11 22 3 Z" fill="${c.c1}" stroke="${c.c2}" stroke-width="1.5"/><path d="M1 19 L9 24 L14 18 L14 13 L10 7 Z M59 19 L51 24 L46 18 L46 13 L50 7 Z" fill="${c.c2}"/><path d="M22 3 Q30 11 38 3" fill="none" stroke="${c.c2}" stroke-width="3"/></svg>`;
   return KITC[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
-const photo=p=>null;
+const photo=p=>D.kitImg&&p.ph?`img/c/${p.name.toLowerCase().replace(/ /g,'-')}.webp`:null;
 const shortT=t=>(T[t]||{}).short||t;
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -799,14 +802,15 @@ function influence(s){const bl=balls(s.o||0);return s.r+Math.max(0,s.r-s.b*1.3)*
 function rebuild(no){const M=MATCH[no];if(!M||!M.st||!played(no)){delete RES[no];return}
   const pts={},bonus={};const ids=Object.keys(M.st).filter(id=>P[id]&&xiOf(no).has(id));
   ids.forEach(id=>{const s=stat0(M.st[id]);pts[id]=baseRows(s).reduce((a,r)=>a+r[2],0)});
-  if(done(no)&&mst(no)==='completed'){ids.slice().sort((a,b)=>influence(stat0(M.st[b]))-influence(stat0(M.st[a]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i})}
+  if(done(no)&&mst(no)==='completed'&&M.bonus){Object.entries(M.bonus).forEach(([id,b])=>{if(id in pts){bonus[id]=b;pts[id]+=b}})}
+  else if(done(no)&&mst(no)==='completed'){ids.slice().sort((a,b)=>influence(stat0(M.st[b]))-influence(stat0(M.st[a]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i})}
   RES[no]={pts,st:M.st,bonus,live:!done(no)}}
 const stat0=a=>{const o={};SL.forEach((k,i)=>o[k]=+a[i]||0);return o};
 
 /* ---------- the feed: Roanuz through the sft20-live Worker ---------- */
 const MKEY=KEY+'_matches';
-Object.assign(MATCH,store.get(MKEY)||{});
-const saveM=()=>store.set(MKEY,MATCH);
+if(!SIM)Object.assign(MATCH,store.get(MKEY)||{});
+const saveM=()=>{if(!SIM)store.set(MKEY,MATCH)};
 const KEYNO={};FX.forEach(f=>KEYNO[f.key]=f.no);
 const oversOf=b=>Math.floor(b/6)+(b%6)/10;
 const ROLEMAP={keeper:'WK',batsman:'BAT',all_rounder:'AR',bowler:'BOWL'};
@@ -883,9 +887,18 @@ function demoPlay(no){const f=fx(no),R=rng(no*131);if(!MATCH[no]||!MATCH[no].xi)
       M.st[id]=[r,b,bats&&R()<.7?1:0,w,oversOf(bb),bowls?Math.round(bb/6*(6+R()*5)):0,bowls&&R()<.08?1:0,0,0,0,Math.floor(r/9),Math.floor(r/16)]});
     for(let k=0;k<5;k++){const id=fielders[Math.floor(R()*fielders.length)];if(M.st[id])M.st[id][7]++;else M.st[id]=[0,0,0,0,0,0,0,1,0,0,0,0]}});
   M.status='completed';M.res=`${T[R()<.5?f.h:f.a].name} won`;saveM();rebuild(no);afterFeed()}
-function doToss(){const no=NEXT();if(!no||atToss(no))return;demoToss(no);V.dlg={t:'toss',no};render()}
-function ffTo(no){no=+no;if(!fx(no))return;FX.filter(f=>f.no<no&&!done(f.no)).forEach(f=>demoPlay(f.no));doToss()}
-function doPlay(){const no=NEXT();if(!no)return;if(!atToss(no)){doToss();return}demoPlay(no);V.dlg={t:'result',no};render()}
+/* ---------- Mock PSL season clock: kept on this phone, or shared from the organiser's account ---------- */
+const clockNow=()=>NET.shared?NET.clock:(S.clock||{next:1,tossed:false});
+function simApply(){Object.keys(MATCH).forEach(k=>delete MATCH[k]);const c=clockNow();
+  FX.forEach(f=>{const r=D.res&&D.res[f.no];if(!r)return;const xi={h:r.xi.filter(id=>P[id]&&P[id].team===f.h),a:r.xi.filter(id=>P[id]&&P[id].team===f.a)};
+    if(f.no<c.next)MATCH[f.no]={status:'completed',xi,st:r.st,bonus:r.bonus};else if(f.no===c.next&&c.tossed)MATCH[f.no]={status:'not_started',xi,st:{}}});
+  Object.keys(RES).forEach(k=>delete RES[k]);FX.forEach(f=>rebuild(f.no))}
+function setClock(c){if(NET.shared){if(!NET.owner)return;NET.clock=c;window.CRIZO_FS.collection(COL+'_meta').doc('clock').set({next:c.next,tossed:!!c.tossed,at:Date.now()}).catch(e=>toast('Could not move the clock: '+esc(e.message||e)))}
+  else{S.clock=c;save()}simApply();afterFeed()}
+const canClock=()=>!NET.shared||NET.owner;
+function doToss(){const no=NEXT();if(!no||atToss(no))return;if(SIM){if(!canClock())return;setClock({next:no,tossed:true})}else demoToss(no);V.dlg={t:'toss',no};render()}
+function ffTo(no){no=+no;if(!fx(no))return;if(SIM){if(!canClock())return;setClock({next:no,tossed:true});V.dlg={t:'toss',no};return render()}FX.filter(f=>f.no<no&&!done(f.no)).forEach(f=>demoPlay(f.no));doToss()}
+function doPlay(){const no=NEXT();if(!no)return;if(!atToss(no)){doToss();return}if(SIM){if(!canClock())return;setClock({next:no+1,tossed:false})}else demoPlay(no);V.dlg={t:'result',no};render()}
 /* Pick team edits the template, which becomes the next round's team at its deadline */
 const lk=()=>false;
 function fwd(n,fn){const t=tmpl();const ok=fn(t,null);if(ok){S.xi=t.xi;S.bench=t.bench;S.c=t.c;S.vc=t.vc}return ok}
@@ -946,10 +959,10 @@ function toast(html){V.toast=html;render();clearTimeout(toast.t);toast.t=setTime
 
 /* ---------- pages ---------- */
 function demoBox(){const f=fx(NEXT());if(!f)return`<div class="note lime">The league stage is over. Final standings are in Leagues.</div>`;
-  return `<div class="proto"><div class="row" style="justify-content:space-between"><div><b>Season clock</b><div class="mute">Demo season, made-up scores. Next: match ${f.no}, ${esc(T[f.h].name)} v ${esc(T[f.a].name)}, ${f.date}, ${roundLab(f)}.</div></div>
+  return `<div class="proto"><div class="row" style="justify-content:space-between"><div><b>Season clock</b><div class="mute">${SIM?(NET.shared?'You run the clock for everyone.':'Simulated matches, on this phone only.'):'Demo season, made-up scores.'} Next: match ${f.no}, ${esc(T[f.h].name)} v ${esc(T[f.a].name)}, ${f.date}, ${roundLab(f)}.</div></div>
   <div class="row">${atToss(f.no)?`<button class="btn sm dk" data-a="mopen" data-no="${f.no}">See XIs</button><button class="btn sm pri" data-a="play">Play match ${f.no}</button>`:`<button class="btn sm pri" data-a="toss">Do the toss</button>`}<button class="btn sm" data-a="reset">Start over</button></div></div>
   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><select class="inp" id="ffto" aria-label="Jump to a match" style="min-height:38px;padding:6px 10px">${FX.filter(x=>x.no>f.no).map(x=>`<option value="${x.no}">Jump to the toss of match ${x.no}: ${shortT(x.h)} v ${shortT(x.a)}, ${x.date}</option>`).join('')}</select><button class="btn sm dk" data-a="ff" ${f.no>=FX.length?'disabled':''}>Jump</button></div></div>`}
-function nextMatchBox(){if(DEMO)return demoBox();
+function nextMatchBox(){if(DEMO&&canClock())return demoBox();
   const lv=FX.filter(f=>inPlay(f.no)||atToss(f.no));const nx=FX.find(f=>!started(f.no));
   const line=f=>`<b>${esc(T[f.h].name)} v ${esc(T[f.a].name)}</b>, match ${f.no}, ${roundLab(f)}`;
   return `<div class="proto live"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>
@@ -1007,7 +1020,7 @@ function vHome(){
   const ready=S.squad.length===15&&S.xi.length===11;
   const up=FX.filter(f=>!played(f.no)).slice(0,6);
   const heroCta=!ready?'Make your team':editR()?`Adjust your round ${editR()} team`:'See your team';
-  return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMO?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMO?', demo season':''}</span>`}
+  return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMOLBL?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMOLBL?', demo season':''}</span>`}
    <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
    <span class="hp">Pick fifteen, play eleven. Rs 100m for fifteen players, ${NUMW(NR)} rounds, scored live as the matches are played.</span>
    <span class="hcta">${esc(heroCta)}</span></button>
@@ -1054,7 +1067,7 @@ function vTeam(){if(S.squad.length!==15||S.xi.length!==11)return needSquad();
   <p class="mute" style="font-size:14px">Tap a player to make him captain or vice-captain, or to swap him with the bench. Captain scores double; if he doesn't play, your vice-captain does.</p>`}
 function squadPitch(ids){const by=r=>ids.filter(id=>P[id].role===r).sort((a,b)=>P[b].price-P[a].price);
   const n=editR();
-  return `<div class="pitch sq">${ovals}${RO.map(r=>{const have=by(r);return `<div class="prow">${have.map(id=>{const g=n?pms(id,n).length:1;return plCard(id,{val:n?gwShort(id,n):m(P[id].price),vcls:g===0?'or':g>1?'dbl':'ir',gm:gmc(id,n),price:true})}).join('')}${Array(QUOTA[r]-have.length).fill(0).map(()=>emptySlot(r)).join('')}</div><div class="rlab">${RN[r][0]} ${have.length}/${QUOTA[r]}</div>`}).join('')}</div>`}
+  return `${EMIN_SQ?`<div class="emline ${counts(ids).e>=EMIN_SQ?'ok':''}"><span class="emb">E</span> ${counts(ids).e} emerging player${counts(ids).e===1?'':'s'}, at least ${EMIN_SQ} needed</div>`:''}<div class="pitch sq">${ovals}${RO.map(r=>{const have=by(r);return `<div class="prow">${have.map(id=>{const g=n?pms(id,n).length:1;return plCard(id,{val:n?gwShort(id,n):m(P[id].price),vcls:g===0?'or':g>1?'dbl':'ir',gm:gmc(id,n),price:true})}).join('')}${Array(QUOTA[r]-have.length).fill(0).map(()=>emptySlot(r)).join('')}</div><div class="rlab">${RN[r][0]} ${have.length}/${QUOTA[r]}</div>`}).join('')}</div>`}
 const gmTag=p=>{const n=editR();if(!n)return chPill(p.id)?`<small class="gml">${chPill(p.id,1)}</small>`:'';const k=pms(p.id,n).length;return `<small class="gml${k===0?' none':k>1?' two':''}">Round ${n}: ${esc(k?pms(p.id,n).map(no=>{const f=fx(no);return`v ${shortT(opp(f,p.team))} ${f.date.slice(0,3)}`}).join(', '):'no game')}${chPill(p.id)}</small>`};
 function playerRows(list,ids,act='add'){return list.map(p=>{const on=ids.includes(p.id),w=whyNot(ids,p);return `<div class="pr${on?' on':''}"><span class="ph">${pic(p)}</span><button class="nm" data-a="pcard" data-id="${p.id}"><b>${esc(p.name)}${p.em?' <i class="emt">Emerging</i>':''}${gpill(p.id)}</b><small>${shortT(p.team)}${w&&!on?`, ${esc(w.toLowerCase())}`:`, ${selPct(p.id)}% picked`}</small>${gmTag(p)}</button><span class="pz">${m(p.price).replace('Rs ','')}<small>${fmt(seasonPts(p.id))} pts</small></span>
      <button class="ad${on?' rm':''}" data-a="${on?'rel':act}" data-id="${p.id}" ${!on&&w?'disabled':''} aria-label="${on?'Release':'Add'} ${esc(p.name)}">${on?'×':'+'}</button></div>`}).join('')}
@@ -1081,7 +1094,7 @@ function vTr(){const building=isBuilding();const n=editR();
    ${building?`<div><b>${Object.values(counts(ids).t).length?Math.max(...Object.values(counts(ids).t)):0}/${TEAMCAP}</b><span>Most from one team</span></div>`:`<div><b>${preseason()?'Free':Math.max(0,freeLeft()-pend)+' of '+FREE_TR}</b><span>${preseason()?'Until round 1':'Free left'}</span></div><div class="${extra?'hit':''}"><b>${extra?'-'+extra*HIT+' pts':'None'}</b><span>${extra?`${extra} extra, or Rs ${extra*PAYFEE}`:'Extra cost'}</span></div>`}</div>`;
   const panel=`<div id="plpanel"><div class="sech" style="margin:0"><h3 style="font-size:18px">Players</h3><span class="mute">${list.length} shown</span></div>
    <input class="inp" id="q" placeholder="Search by name" value="${esc(fl.q)}" style="margin:8px 0" autocomplete="off">
-   <div class="chips" style="margin-bottom:8px">${['ALL',...RO].map(r=>`<button class="chip${fl.role===r?' on':''}" data-a="frole" data-v="${r}">${r==='ALL'?'All':r==='EM'?'Emerging':RN[r][0]}</button>`).join('')}</div>
+   <div class="chips" style="margin-bottom:8px">${['ALL',...RO,...(EMIN_SQ?['EM']:[])].map(r=>`<button class="chip${fl.role===r?' on':''}" data-a="frole" data-v="${r}">${r==='ALL'?'All':r==='EM'?'Emerging':RN[r][0]}</button>`).join('')}</div>
    <div class="fl3"><select class="inp" id="fteam" aria-label="Team"><option value="ALL">All teams</option>${Object.keys(T).map(t=>`<option value="${t}" ${fl.team===t?'selected':''}>${esc(T[t].name)}</option>`).join('')}</select>
    ${sortSel('fsort',fl.sort)}
    <select class="inp" id="fmax" aria-label="Maximum price"><option value="">Any price</option><option value="${Math.max(0,left).toFixed(1)}" ${fl.max&&+fl.max===+Math.max(0,left).toFixed(1)?'selected':''}>Up to what I have</option>${[12,11,10,9,8,7,6,5.5,5].filter(v=>v<MAXP&&v>=MINP).map(v=>`<option value="${v}" ${+fl.max===v?'selected':''}>Up to ${m(v)}</option>`).join('')}</select></div>
@@ -1231,7 +1244,7 @@ function dPlayer(id,ctx={}){const p=P[id];const[f1,f2]=splitName(p.name);const t
   const form=gamesAll().filter(g=>g.h===p.team||g.a===p.team).slice(-3);const nx=nextFix(id,3);
   const tc=T[p.team];
   const mno=ctx.no;const mrows=mno&&played(mno)&&xiOf(mno).has(id)?ptsTable(mno,id):null;
-  return `<div class="pc" style="--tc:${tc.body};--tc2:${tc.sleeve}"><div class="pb"><div class="disc"><div>${pic(p)}</div></div>
+  return `<div class="pc" style="--tc:${tc.body||tc.c1};--tc2:${tc.sleeve||tc.c2}"><div class="pb"><div class="disc"><div>${pic(p)}</div></div>
    <div class="g nm1">${esc(f1)}</div><div class="g nm2">${esc(f2)}</div>
    <div class="meta"><img src="${kit(p.team)}" alt="">${esc(tc.name)}, ${RN[p.role][1].toLowerCase()}</div>
    <div class="gwpill">${esc(nextLine(p.team))}</div>${chance(id)?`<div class="gwpill chg ${chCls(chance(id))}">${chance(id).toss?(chance(id).pct?'In the XI':'Not in the XI'):chance(id).pct+'% chance of playing'}</div><div class="mute" style="font-size:13px;margin-top:4px">${esc(chWhy(id))}</div>`:''}${gpill(id)?`<div class="gwpill x2">${pms(id,ctxR()).length>1?'Two games':'No game'} in round ${ctxR()}</div>`:''}
@@ -1479,7 +1492,7 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
     if(!had&&!pay(d.f,`${d.k==='r'?'Round '+d.r:'Match '+d.r}, Rs ${d.f} contest`))return;
     if(d.k==='r'&&d.f===200)ensureR(d.r);
     box[key]=d.f===200?{ids:d.k==='r'?[]:[...S.mt[d.r].ids],c:d.k==='r'?null:S.mt[d.r].c}:{ids:[...d.pick]};save();toast(had?'Picks saved.':`You're in. <b>Rs ${d.f}</b> paid from your wallet.`);V.dlg={t:'c',k:d.k,r:d.r,f:d.f};return render()}
-  if(a==='reset'){if(!window.confirm('Start the season again? Your squad, contests and wallet reset.'))return;S=fresh();save();if(DEMO){Object.keys(MATCH).forEach(k=>delete MATCH[k]);Object.keys(RES).forEach(k=>delete RES[k]);saveM()}V={...V,tab:'home',dlg:null,ob:null};return render()}
+  if(a==='reset'){if(!window.confirm('Start the season again? Your squad, contests and wallet reset.'))return;S=fresh();save();if(SIM){if(NET.shared&&NET.owner)setClock({next:1,tossed:false});else{S.clock={next:1,tossed:false};simApply()}}else if(DEMO){Object.keys(MATCH).forEach(k=>delete MATCH[k]);Object.keys(RES).forEach(k=>delete RES[k]);saveM()}V={...V,tab:'home',dlg:null,ob:null};return render()}
 }
 const NARROW=()=>window.innerWidth<900;
 const isBuilding=()=>!(S.xi&&S.xi.length);
@@ -1517,9 +1530,10 @@ function pubDoc(){const mt={};Object.entries(S.mt||{}).forEach(([no,v])=>{if(v&&
   return{name:S.user?S.user.name:'',team:S.user?S.user.team:'',fav:S.user?S.user.fav:null,country:S.user?S.user.country:'',squad:S.squad,xi:S.xi,bench:S.bench,c:S.c,vc:S.vc,
     rt:S.rt,hits:S.hits||{},mt,lgs:(S.leagues||[]).map(l=>l.code),lgn:Object.fromEntries((S.leagues||[]).map(l=>[l.code,l.name])),at:Date.now(),S:JSON.stringify(S)}}
 function push(){clearTimeout(PUSHT);PUSHT=setTimeout(async()=>{try{await NET.db.collection(COL).doc(NET.user.uid).set(JSON.parse(JSON.stringify(pubDoc())))}catch(e){console.warn('save failed',e)}},1200)}
-async function goOnline(){if(DEMO||!window.claude||!window.claude.use)return;
+async function goOnline(){if(SIM&&window.CRIZO_FS){window.CRIZO_FS.collection(COL+'_meta').doc('clock').onSnapshot(d=>{NET.shared=true;NET.clock=d.exists?{next:d.data().next||1,tossed:!!d.data().tossed}:{next:1,tossed:false};simApply();afterFeed()},()=>{})}
+  if((DEMO&&!SIM)||!window.claude||!window.claude.use)return;
   const db=await window.claude.use('db');NET.ready=true;if(!db){render();return}
-  const user=window.CRIZO_USER;NET.db=db;NET.user=user;
+  const user=window.CRIZO_USER;NET.db=db;NET.user=user;NET.owner=!!(user&&(window.OWNER_EMAILS||[]).includes(user.email));
   try{const snap=await db.collection(COL).doc(user.uid).get();const d=snap.exists?snap.data():null;
     const srv=d&&d.S?JSON.parse(d.S):null;
     if(S.uid&&S.uid!==user.uid)S=srv||fresh();               /* this phone was used by another account */
@@ -1530,7 +1544,7 @@ async function goOnline(){if(DEMO||!window.claude||!window.claude.use)return;
     NET.others.push({id:doc.id,real:true,name:o.name||'Manager',team:o.team||'',fav:o.fav,country:o.country||'',squad:o.squad,xi:o.xi||[],bench:o.bench||[],c:o.c,vc:o.vc,rt:o.rt||{},hits:o.hits||{},mt:o.mt||{},lgs:o.lgs||[],lgn:o.lgn||{}})});
     const a=document.activeElement;if(!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()});
   if(S.user)push();render()}
-FX.forEach(f=>rebuild(f.no));lockRounds();
+if(SIM)simApply();FX.forEach(f=>rebuild(f.no));lockRounds();
 render();
 goOnline();
 fetchHist();
