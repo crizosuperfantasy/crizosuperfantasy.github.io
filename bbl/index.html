@@ -728,16 +728,24 @@ const rankMove=(filter)=>{const lc=lastClosed();if(!lc||lc<2)return 0;
 /* ownership */
 const owners=(()=>{const c={};BOTS.forEach(b=>b.squad.forEach(id=>c[id]=(c[id]||0)+1));return c})();
 const selPct=id=>{if(NET.on){const all=NET.others.filter(o=>o.squad&&o.squad.length);const n=all.filter(o=>o.squad.includes(id)).length+(S.squad.includes(id)?1:0);const d=all.length+(S.squad.length?1:0);return d?Math.round(n/d*1000)/10:0}return Math.round(((owners[id]||0)+(S.squad.includes(id)?1:0))/(BOTS.length+(S.squad.length?1:0))*1000)/10};
-const seasonPts=id=>FX.reduce((a,f)=>a+(pPts(f.no,id)||0),0);
-const appsOf=id=>FX.filter(f=>played(f.no)&&xiOf(f.no).has(id));
-const avgPts=id=>{const a=appsOf(id);return a.length?seasonPts(id)/a.length:null};
-const formPts=id=>FX.filter(f=>played(f.no)&&(f.h===P[id].team||f.a===P[id].team)).slice(-3).reduce((a,f)=>a+(pPts(f.no,id)||0),0);
+/* every game a player could have scored in: this season's earlier matches (before the game started), then the game's own */
+let GM_={};
+function gamesAll(){if(GM_.all)return GM_.all;const out=[];
+  (D.hist||[]).forEach((m,i)=>{const H=typeof HIST!=='undefined'&&HIST[m.key];if(!H||!H.st)return;const xi=new Set([...H.h,...H.a]);
+    out.push({hist:true,lab:'M'+(i+1),ts:m.ts,h:m.h,a:m.a,xi,pts:id=>xi.has(id)?(H.pts[id]??1):null,st:id=>H.st[id]?stat0(H.st[id]):null,
+      rows:id=>{if(!H.st[id])return xi.has(id)?[['Played','Yes',1]]:[];const r=baseRows(stat0(H.st[id]));if(H.bonus[id])r.push(['Bonus',ordn(4-H.bonus[id])+' most influential',H.bonus[id]]);return r}})});
+  FX.forEach(f=>{if(!played(f.no))return;const xi=xiOf(f.no);out.push({no:f.no,lab:'R'+f.r[f.h],ts:f.ts,h:f.h,a:f.a,xi,pts:id=>xi.has(id)?(RP(f.no)[id]??0):null,st:id=>stat(f.no,id),rows:id=>ptsTable(f.no,id)})});
+  return GM_.all=out.sort((a,b)=>a.ts-b.ts)}
+const seasonPts=id=>{const k='s'+id;if(k in GM_)return GM_[k];return GM_[k]=gamesAll().reduce((a,g)=>a+(g.pts(id)||0),0)};
+const appsOf=id=>gamesAll().filter(g=>g.xi.has(id));
+const avgPts=id=>{const n=apps(id);return n?seasonPts(id)/n:null};
+const formPts=id=>gamesAll().filter(g=>g.h===P[id].team||g.a===P[id].team).slice(-3).reduce((a,g)=>a+(g.pts(id)||0),0);
 const SORTS=[['pts','Total points'],['ch','Chance of playing'],['avg','Points per match'],['form','Form, last 3 games'],['games','Games next round'],['cheap','Price, low to high'],['dear','Price, high to low'],['sel','Selected by'],['name','Name']];
 function sortPl(list,k,n){const g=id=>n?pms(id,n).length:0;const by={pts:(a,b)=>seasonPts(b.id)-seasonPts(a.id),avg:(a,b)=>(avgPts(b.id)??-1)-(avgPts(a.id)??-1),form:(a,b)=>formPts(b.id)-formPts(a.id),
   games:(a,b)=>g(b.id)-g(a.id)||seasonPts(b.id)-seasonPts(a.id),ch:(a,b)=>((chance(b.id)||{pct:-1}).pct)-((chance(a.id)||{pct:-1}).pct)||seasonPts(b.id)-seasonPts(a.id),cheap:(a,b)=>a.price-b.price,dear:(a,b)=>b.price-a.price,sel:(a,b)=>selPct(b.id)-selPct(a.id),name:(a,b)=>a.name.localeCompare(b.name)}[k]||((a,b)=>seasonPts(b.id)-seasonPts(a.id));
   return list.sort((a,b)=>by(a,b)||a.name.localeCompare(b.name))}
 const sortSel=(id,cur)=>`<select class="inp" id="${id}" aria-label="Sort">${SORTS.map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>`;
-const apps=id=>FX.filter(f=>played(f.no)&&xiOf(f.no).has(id)).length;
+const apps=id=>gamesAll().filter(g=>g.xi.has(id)).length;
 
 /* ---------- wallet ---------- */
 function pay(v,t){if(S.wallet.bal<v){V.dlg={t:'wallet',need:v,why:t};render();return false}
@@ -789,6 +797,14 @@ const saveM=()=>store.set(MKEY,MATCH);
 const KEYNO={};FX.forEach(f=>KEYNO[f.key]=f.no);
 const oversOf=b=>Math.floor(b/6)+(b%6)/10;
 const ROLEMAP={keeper:'WK',batsman:'BAT',all_rounder:'AR',bowler:'BOWL'};
+function parseStats(d){const st={};Object.entries(d.players||{}).forEach(([k,pl])=>{const sc=pl&&pl.score&&(pl.score['1']||pl.score[1]);if(!sc)return;
+    const bt=(sc.batting&&sc.batting.score)||{},bw=(sc.bowling&&sc.bowling.score)||{},fl=sc.fielding||{};
+    st[k]=[bt.runs||0,bt.balls||0,sc.batting&&sc.batting.dismissal?1:0,bw.wickets||0,bw.balls?oversOf(bw.balls):0,bw.runs||0,bw.maiden_overs||0,fl.catches||0,fl.stumpings||0,fl.runouts||0,bt.fours||0,bt.sixes||0]});return st}
+/* points for a finished scorecard: the paper's rules plus the 3-2-1 influence bonus */
+function scoreCard(st,xi){const pts={},bonus={};const ids=Object.keys(st).filter(id=>xi.has(id));
+  ids.forEach(id=>pts[id]=baseRows(stat0(st[id])).reduce((a,r)=>a+r[2],0));
+  ids.slice().sort((a,b)=>influence(stat0(st[b]))-influence(stat0(st[a]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i});
+  xi.forEach(id=>{if(!(id in pts))pts[id]=1});return{pts,bonus}}
 function parseMatch(no,j){const d=j&&j.data;if(!d)return false;const f=fx(no);const side={a:f.h,b:f.a};
   const M={status:d.status||'not_started',ps:d.play_status||'',res:d.play&&d.play.result?d.play.result.msg||'':'',toss:null,xi:null,st:{},at:Date.now()};
   if(d.toss&&d.toss.winner)M.toss={w:side[d.toss.winner],el:d.toss.elected};
@@ -796,9 +812,7 @@ function parseMatch(no,j){const d=j&&j.data;if(!d)return false;const f=fx(no);co
   if(xa&&xa.length&&xb&&xb.length){
     const reg=(k,t)=>{if(!P[k]){const pl=(d.players||{})[k]||{};const pp=pl.player||pl;P[k]={id:k,name:pp.name||k.replace(/^c__player__|__\w+$/g,'').replace(/_/g,' '),team:t,role:ROLEMAP[pp.seasonal_role||pp.role]||'BAT',em:false,os:false,price:5.5,ph:false}}return k};
     M.xi={h:xa.map(k=>reg(k,f.h)),a:xb.map(k=>reg(k,f.a))}}
-  Object.entries(d.players||{}).forEach(([k,pl])=>{const sc=pl&&pl.score&&(pl.score['1']||pl.score[1]);if(!sc)return;
-    const bt=(sc.batting&&sc.batting.score)||{},bw=(sc.bowling&&sc.bowling.score)||{},fl=sc.fielding||{};
-    M.st[k]=[bt.runs||0,bt.balls||0,sc.batting&&sc.batting.dismissal?1:0,bw.wickets||0,bw.balls?oversOf(bw.balls):0,bw.runs||0,bw.maiden_overs||0,fl.catches||0,fl.stumpings||0,fl.runouts||0,bt.fours||0,bt.sixes||0]});
+  M.st=parseStats(d);
   MATCH[no]=M;rebuild(no);return true}
 let FEEDERR=null,POLLT=null;
 /* ---------- chance of playing: from the XIs each team has actually named ---------- */
@@ -819,10 +833,11 @@ const chCls=c=>c.pct>=75?'hi':c.pct>=40?'mid':'lo';
 const chPill=(id,long)=>{const c=chance(id);if(!c)return'';return ` <i class="chn ${chCls(c)}" title="Chance of playing">${c.toss?(c.pct?'In XI':'Not in XI'):c.pct+'%'}${long&&!c.toss?' to play':''}</i>`};
 const chWhy=id=>{const c=chance(id);if(!c)return'No XIs to go on yet.';if(c.toss)return c.pct?`Named in the XI for match ${c.no}.`:`Left out of the XI for match ${c.no}.`;
   return `In ${c.n} of his team's last ${c.of} XI${c.of>1?'s':''}${c.last?', including the last one':c.n?', but not the last one':''}.`};
-async function fetchHist(){if(DEMO||!D.hist)return;const need=D.hist.filter(m=>!HIST[m.key]);
+async function fetchHist(){if(DEMO||!D.hist)return;const need=D.hist.filter(m=>!HIST[m.key]||!HIST[m.key].st);
   for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(async m=>{try{const r=await fetch(`${FEED}/rz/match/${m.key}`);const j=await r.json();const sq=j.data&&j.data.squad;
-    if(sq&&sq.a&&sq.a.playing_xi&&sq.a.playing_xi.length)HIST[m.key]={h:sq.a.playing_xi,a:sq.b.playing_xi}}catch(e){}}));
-    store.set(HKEY,HIST);CHM={};const a=document.activeElement;if(!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()}}
+    if(sq&&sq.a&&sq.a.playing_xi&&sq.a.playing_xi.length){const st=parseStats(j.data);const xi=new Set([...sq.a.playing_xi,...sq.b.playing_xi]);const sc=j.data.status==='completed'?scoreCard(st,xi):{pts:{},bonus:{}};
+      HIST[m.key]={h:sq.a.playing_xi,a:sq.b.playing_xi,st:j.data.status==='completed'?st:null,pts:sc.pts,bonus:sc.bonus,res:j.data.play&&j.data.play.result?j.data.play.result.msg||'':''}}}catch(e){}}));
+    store.set(HKEY,HIST);CHM={};GM_={};const a=document.activeElement;if(!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()}}
 async function fetchMatch(no){const r=await fetch(`${FEED}/rz/match/${fx(no).key}`,{cache:'no-store'});const j=await r.json();if(!j.data)throw new Error((j.error&&(j.error.msg||j.error))||'No data');return parseMatch(no,j)}
 async function poll(){if(DEMO)return;clearTimeout(POLLT);const now=Date.now();
   /* matches about to start or under way, plus any finished ones we haven't scored yet (three at a time) */
@@ -1198,7 +1213,7 @@ function vCareer(){if(S.squad.length!==15)return needSquad();const st=RNDS.filte
 function dPlayer(id,ctx={}){const p=P[id];const[f1,f2]=splitName(p.name);const tot=seasonPts(id),ap=apps(id);
   const inSq=S.squad.includes(id);const live=!!curR();const rr=ctx.r||rsel();const L=rr?lineup(rr):null;const inXI=L&&L.xi.includes(id);
   const capLock=L&&(locked(id,rr)||(L.c&&L.c!==id&&locked(L.c,rr)));const vcLock=L&&(locked(id,rr)||(L.vc&&L.vc!==id&&locked(L.vc,rr)));
-  const form=FX.filter(f=>played(f.no)&&(f.h===p.team||f.a===p.team)).slice(-3);const nx=nextFix(id,3);
+  const form=gamesAll().filter(g=>g.h===p.team||g.a===p.team).slice(-3);const nx=nextFix(id,3);
   const tc=T[p.team];
   const mno=ctx.no;const mrows=mno&&played(mno)&&xiOf(mno).has(id)?ptsTable(mno,id):null;
   return `<div class="pc" style="--tc:${tc.body};--tc2:${tc.sleeve}"><div class="pb"><div class="disc"><div>${pic(p)}</div></div>
@@ -1209,7 +1224,7 @@ function dPlayer(id,ctx={}){const p=P[id];const[f1,f2]=splitName(p.name);const t
    <div class="spine"><span>Super Fantasy</span><i>${RN[p.role][1]}</i><b>${m(p.price)}</b></div></div>
   ${mrows?`<div class="card" style="margin-top:12px"><h3 style="font-size:16px;margin-bottom:6px">Match ${mno}: how he scored</h3><table class="bk"><thead><tr><th>Statistic</th><th>Value</th><th>Pts</th></tr></thead><tbody>${mrows.map(([a,b,c])=>`<tr><td>${a}</td><td>${esc(String(b))}</td><td>${sgn(c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td>${fmt(RES[mno].pts[id])}</td></tr></tfoot></table></div>`:''}
   ${ctx.rr?rBreak(ctx.rr,id):''}
-  <div class="ff"><div><h4>Form</h4><div class="ffr">${form.length?form.map(f=>{const v=pPts(f.no,id);return `<div class="fb">R${f.r[p.team]}<img src="${kit(f.h===p.team?f.a:f.h)}" alt=""><em>${f.h===p.team?'H':'A'}</em><b>${v==null?'Out':fmt(v)}</b></div>`}).join(''):'<div class="fb" style="grid-column:1/-1">No matches yet</div>'}</div></div>
+  <div class="ff"><div><h4>Form</h4><div class="ffr">${form.length?form.map(f=>{const v=f.pts(id);return `<div class="fb">${f.lab}<img src="${kit(f.h===p.team?f.a:f.h)}" alt=""><em>${f.h===p.team?'H':'A'}</em><b>${v==null?'Out':fmt(v)}</b></div>`}).join(''):'<div class="fb" style="grid-column:1/-1">No matches yet</div>'}</div></div>
    <div><h4>Fixtures</h4><div class="ffr">${nx.map(f=>`<div class="fb">R${f.r[p.team]}<img src="${kit(f.h===p.team?f.a:f.h)}" alt=""><em>${f.h===p.team?'H':'A'}</em><b style="font-size:12px;font-family:Creato">${f.date.slice(4)}</b></div>`).join('')||'<div class="fb" style="grid-column:1/-1">Season over</div>'}</div></div></div>
   ${inSq&&!ctx.ro&&!isBuilding()&&L?`<p class="mute" style="font-size:13px;margin:14px 2px -6px">For your round ${rr} team</p><div class="cvc"><button class="${L.c===id?'on':''}" data-a="setc" data-id="${id}" data-r="${rr}" ${inXI&&!capLock?'':'disabled'}><i>${L.c===id?'C':''}</i>Captain</button><button class="${L.vc===id?'on':''}" data-a="setvc" data-id="${id}" data-r="${rr}" ${inXI&&!vcLock?'':'disabled'}><i>${L.vc===id?'V':''}</i>Vice captain</button></div>`:''}
   <div class="pacts"><button class="pact" data-a="prof" data-id="${id}">${I.prof}Profile</button>
@@ -1224,19 +1239,20 @@ function rBreak(n,id){const l=pms(id,n);if(!l.length)return `<div class="card" s
   if(!played(no))return `<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Round ${n}: match ${no} v ${o}, ${f.date}, still to play.</p></div>`;
   if(!xiOf(no).has(id))return `<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Round ${n}: match ${no} v ${o}. Not in the XI, so he scored 0.</p></div>`;
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:16px;margin-bottom:6px">Round ${n}: how he scored</h3><table class="bk"><thead><tr><th>Match ${no} v ${o}</th><th>Value</th><th>Pts</th></tr></thead><tbody>${ptsTable(no,id).map(([a,b,c])=>`<tr><td>${a}</td><td>${esc(String(b))}</td><td>${sgn(c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td>${fmt(RP(no)[id])}</td></tr></tfoot></table></div>`}).join('')}
-function dProfile(id){const p=P[id],t=V.dlg.pt||'summary';const ms=FX.filter(f=>played(f.no)&&xiOf(f.no).has(id));
-  const agg=ms.reduce((a,f)=>{const s=stat(f.no,id);SL.forEach(k=>a[k]=(a[k]||0)+(+s[k]||0));return a},{});
-  const part=k=>ms.reduce((a,f)=>{const r=ptsTable(f.no,id);return a+r.filter(x=>k.includes(x[0])).reduce((s,x)=>s+x[2],0)},0);
-  const all=FX.filter(f=>f.h===p.team||f.a===p.team);
+function dProfile(id){const p=P[id],t=V.dlg.pt||'summary';const ms=gamesAll().filter(g=>g.xi.has(id));
+  const agg=ms.reduce((a,f)=>{const s=f.st(id)||{};SL.forEach(k=>a[k]=(a[k]||0)+(+s[k]||0));return a},{});
+  const part=k=>ms.reduce((a,f)=>{const r=f.rows(id);return a+r.filter(x=>k.includes(x[0])).reduce((s,x)=>s+x[2],0)},0);
+  const all=[...gamesAll().filter(g=>g.hist&&(g.h===p.team||g.a===p.team)),...FX.filter(f=>f.h===p.team||f.a===p.team).map(f=>played(f.no)?gamesAll().find(g=>g.no===f.no):{no:f.no,lab:'R'+f.r[f.h],h:f.h,a:f.a,future:true})];
   return `<h2>${esc(p.name)}</h2><p class="mute" style="margin:0 0 6px">${esc(T[p.team].name)}, ${RN[p.role][1].toLowerCase()}, ${m(p.price)}</p>
   <div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${fmt(seasonPts(id))}</b><span>Total points</span></div><div class="tile"><b>${selPct(id)}%</b><span>Selected by</span></div></div>
   <div class="tabs">${[['summary','Summary'],['bat','Batting'],['bowl','Bowling'],['field','Fielding']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="proft" data-v="${k}">${l}</button>`).join('')}</div>
   ${t==='summary'?`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${ms.length}</b><span>Appearances</span></div><div class="tile"><b>${fmt(part(['Runs','Strike rate']))}</b><span>Batting points</span></div><div class="tile"><b>${fmt(part(['Wickets','Maidens','Economy']))}</b><span>Bowling points</span></div><div class="tile"><b>${fmt(part(['Catches','Stumpings','Run outs']))}</b><span>Fielding points</span></div></div>`
    :t==='bat'?`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${agg.r||0}</b><span>Runs</span></div><div class="tile"><b>${agg.b?fmt(Math.round(agg.r/agg.b*1000)/10):'–'}</b><span>Strike rate</span></div><div class="tile"><b>${agg.f||0}</b><span>Fours</span></div><div class="tile"><b>${agg.s6||0}</b><span>Sixes</span></div></div>`
-   :t==='bowl'?`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${agg.w||0}</b><span>Wickets</span></div><div class="tile"><b>${ms.reduce((a,f)=>a+balls(stat(f.no,id).o),0)?fmt(Math.round(agg.rc/(ms.reduce((a,f)=>a+balls(stat(f.no,id).o),0)/6)*100)/100):'–'}</b><span>Economy</span></div><div class="tile"><b>${agg.m||0}</b><span>Maidens</span></div><div class="tile"><b>${Math.floor(ms.reduce((a,f)=>a+balls(stat(f.no,id).o),0)/6)}</b><span>Overs</span></div></div>`
+   :t==='bowl'?`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${agg.w||0}</b><span>Wickets</span></div><div class="tile"><b>${ms.reduce((a,f)=>a+balls((f.st(id)||{o:0}).o),0)?fmt(Math.round(agg.rc/(ms.reduce((a,f)=>a+balls((f.st(id)||{o:0}).o),0)/6)*100)/100):'–'}</b><span>Economy</span></div><div class="tile"><b>${agg.m||0}</b><span>Maidens</span></div><div class="tile"><b>${Math.floor(ms.reduce((a,f)=>a+balls((f.st(id)||{o:0}).o),0)/6)}</b><span>Overs</span></div></div>`
    :`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${agg.ct||0}</b><span>Catches</span></div><div class="tile"><b>${agg.st||0}</b><span>Stumpings</span></div><div class="tile"><b>${agg.ro||0}</b><span>Run outs</span></div></div>`}
   <h3 style="font-size:20px;text-align:center;margin:18px 0 10px">Points per game</h3>
-  <div class="ppg">${all.map(f=>`<div class="fb">R${f.r[p.team]}<img src="${kit(f.h===p.team?f.a:f.h)}" alt=""><em>${f.h===p.team?'H':'A'}</em><b>${played(f.no)?(xiOf(f.no).has(id)?fmt(RP(f.no)[id]):'Out'):'–'}</b></div>`).join('')}</div>
+  <p class="mute" style="text-align:center;font-size:13px;margin:-4px 0 10px">${D.hist?'M: matches played before this game started. R: the game\'s rounds.':''}</p>
+  <div class="ppg">${all.map(f=>`<div class="fb">${f.lab}<img src="${kit(f.h===p.team?f.a:f.h)}" alt=""><em>${f.h===p.team?'H':'A'}</em><b>${f.future?'–':(f.xi.has(id)?fmt(f.pts(id)):'Out')}</b></div>`).join('')}</div>
   <div class="acts" style="grid-template-columns:1fr"><button class="btn" data-a="pback" data-id="${id}">Back to card</button></div>`}
 function dToss(no){const f=fx(no),xi=xiOf(no);
   const aff=[];[f.h,f.a].forEach(t=>{const n=f.r[t],L=S.rt[n];if(!L)return;L.xi.forEach(id=>{if(P[id].team===t&&!xi.has(id))aff.push({id,n})})});
@@ -1343,7 +1359,7 @@ const NI={
  match:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10.5"/><path d="M7.2 6.3c4.2 3.6 4.2 11.8 0 15.4"/><path d="M10.6 8.6l1.8-.9M11.6 12.2h2M11.6 15.8h2M10.6 19.4l1.8.9" stroke-width="1.6"/></svg>',
  lg:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24V11.5h8V24M3.5 24v-7.5H10M18 24v-9.5h6.5V24M2.5 24h23"/><path d="m14 4.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg>'};
 const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],['lg','Leagues',I.lg]];
-function render(){lockRounds();CHM={};
+function render(){lockRounds();CHM={};GM_={};
   const top=document.getElementById('top');
   top.innerHTML=`<div class="topin"><div class="wm">Super Fantasy <span class="t20">T20</span><small>${esc(ED.short)}</small></div><nav class="dnav">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav><span class="sp"></span>
    ${window.CRIZO_AUTH&&!NET.on&&NET.ready?`<button class="btn sm pri" data-a="signin" style="border-radius:999px">Sign in</button>`:''}<button class="btn sm" data-a="tut" style="border-radius:999px">How to play</button><button class="wal" data-a="wallet"><i>Rs</i><b>${Math.round(S.wallet.bal).toLocaleString('en-US')}</b></button></div>`;
