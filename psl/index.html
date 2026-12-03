@@ -578,6 +578,26 @@ details>summary{list-style-position:inside}
 .clockb .inp{background:#1c2930;color:#fff;border-color:#2e4048}
 .nxt em{text-transform:uppercase}
 .clockb .btn.dk{background:#fff;color:var(--iron);border-color:#fff}
+/* brand-book type for taglines and status tags */
+.htag{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.htag span{font-family:Garp;text-transform:uppercase;font-size:14px;line-height:1;padding:7px 11px 6px;border-radius:8px;background:#1c2930;color:var(--mint);position:relative}
+.htag span:nth-child(1){color:var(--lime)}
+.htag span:nth-child(2){color:var(--teal)}
+.htag span:nth-child(3){color:#ff7a45}
+.htag span::before{content:"+";margin-right:6px;opacity:.7}
+.herob .hp{margin-top:10px}
+/* status tags: Garp capitals, with a spine-coloured edge, and a live pulse */
+.tag,.mstr .mtag,.cbtop .tag{font-family:Garp;text-transform:uppercase;font-size:11.5px;letter-spacing:.01em;line-height:1;padding:5px 9px 4px 11px;border-radius:7px;border:0;position:relative;overflow:hidden;white-space:nowrap}
+.tag::before,.mstr .mtag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--spine)}
+.tag.open{background:var(--lime);color:var(--iron)}
+.tag.toss,.mstr .mtag.tz{background:var(--teal);color:var(--iron)}
+.tag.done{background:var(--iron);color:var(--mint)}
+.tag.done::before{background:#4b5f66}
+.tag.live{background:var(--or);color:#fff}
+.tag:not(.open):not(.toss):not(.done):not(.live){background:#fff;color:var(--iron);box-shadow:inset 0 0 0 1px var(--line)}
+.cbc .tag.open{box-shadow:0 0 0 0 rgba(170,255,60,.5)}
+@media (prefers-reduced-motion:no-preference){.cbc .tag.open,.tag.toss{animation:tagp 2.4s ease-in-out infinite}@keyframes tagp{50%{box-shadow:0 0 0 4px rgba(170,255,60,.18)}}}
+.mrow b{font-family:Garp;font-weight:400;text-transform:uppercase;font-size:16px;line-height:1.05;letter-spacing:0}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1078,7 +1098,8 @@ function vHome(){
   const heroCta=!ready?'Make your team':editR()?`Adjust your round ${editR()} team`:'See your team';
   return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMOLBL?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMOLBL?', demo season':''}</span>`}
    <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
-   <span class="hp">Pick fifteen, play eleven. Rs 100m for fifteen players, ${NUMW(NR)} rounds, scored live as the matches are played.</span>
+   <span class="htag"><span>Pick fifteen</span><span>Play eleven</span><span>Score live</span></span>
+   <span class="hp">Rs 100m for fifteen players, ${NUMW(NR)} rounds, points live from every ball.</span>
    <span class="hcta">${esc(heroCta)}</span></button>
   ${contestBar()}
   <div class="sec"><div class="sech"><h2>What to do now</h2></div>${guide()}</div>
