@@ -1157,8 +1157,8 @@ function vHome(){
   const heroCta=!ready?'Make your team':editR()?`Adjust your round ${editR()} team`:'See your team';
   return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMOLBL?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMOLBL?', demo season':''}</span>`}
    <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
-   <span class="hbig"><span>Pick fifteen.</span><span>Play eleven.</span><span>Score live.</span></span>
-   <span class="hp">Rs 100m for fifteen players, ${NUMW(NR)} rounds, points live from every ball.</span>
+   <span class="hbig"><span>Pick fifteen.</span><span>Play eleven.</span><span>Win the season.</span></span>
+   <span class="hp">Rs 100m for your squad. Pick your eleven each round, use ${NUMW(FREE_TR)} free transfers, and climb the league over ${NUMW(NR)} rounds.</span>
    <span class="hcta">${esc(heroCta)}</span></button>
   ${contestBar()}
   <div class="sec"><div class="sech"><h2>What to do now</h2></div>${guide()}</div>
