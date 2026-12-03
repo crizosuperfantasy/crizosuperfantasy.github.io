@@ -905,15 +905,16 @@ const credit=(v,t)=>{S.wallet.bal+=v;S.wallet.log.unshift({t,v});};
 function botEntries(key,n,pool,size,seed){const R=rng(seed),out=[];for(let i=0;i<n;i++){const b=BOTS[(i*7+seed)%BOTS.length];
   const ids=[...pool].sort(()=>R()-.5).sort((a,c)=>P[c].price*(.5+R())-P[a].price*(.5+R())).slice(0,size);out.push({who:b,ids})}return out}
 function rContest(n,fee){const key=n+'-'+fee;const pool=Object.keys(P);const op=rOpen(n);
-  let ent;if(fee===200)ent=BOTS.slice(0,22+n*3%9).map(b=>({who:b,team:b}));else ent=botEntries(key,24+(n*fee)%13,pool,CN[fee],n*31+fee);
-  const mine=S.cont[key];const score=e=>e.team?(rScore(n,e.team,null)||{total:0}).total:e.ids.reduce((a,id)=>a+rPts(n,id),0);
+  let ent;if(NET.on)ent=NET.others.filter(o=>o.cont&&o.cont[key]).map(o=>fee===200?{who:o,real:true}:{who:o,ids:o.cont[key].ids||[]});
+  else if(fee===200)ent=BOTS.slice(0,22+n*3%9).map(b=>({who:b,team:b}));else ent=botEntries(key,24+(n*fee)%13,pool,CN[fee],n*31+fee);
+  const mine=S.cont[key];const score=e=>e.real?(rScore(n,(e.who.rt||{})[n],null,(e.who.hits||{})[n]||0)||{total:0}).total:e.team?(rScore(n,e.team,null)||{total:0}).total:e.ids.reduce((a,id)=>a+rPts(n,id),0);
   const all=ent.map(e=>({...e,s:op?score(e):0}));
   if(mine)all.push({who:{name:S.user.name,team:S.user.team,me:true},ids:mine.ids,s:op?(fee===200?(rScore(n,S.rt[n],S.joined)||{total:0}).total:mine.ids.reduce((a,id)=>a+rPts(n,id),0)):0});
   all.sort((a,b)=>b.s-a.s);const pool$=all.length*fee*.8;return{all,pool:pool$,prizes:[.5,.3,.2].map(x=>Math.round(pool$*x)),mine}}
 function mContest(no,fee){const f=fx(no),xi=[...xiOf(no)];const key=no+'-'+fee;
-  const ent=botEntries(key,14+(no*fee)%11,xi,CN[fee],no*53+fee);const mine=S.mcont[key];
+  const ent=NET.on?NET.others.filter(o=>o.mcont&&o.mcont[key]).map(o=>({who:o,ids:o.mcont[key].ids||[],c:o.mcont[key].c})):botEntries(key,14+(no*fee)%11,xi,CN[fee],no*53+fee);const mine=S.mcont[key];
   const sc=ids=>played(no)?ids.reduce((a,id)=>a+(RP(no)[id]||0),0):0;
-  const all=ent.map(e=>({...e,s:sc(e.ids)}));
+  const all=ent.map(e=>({...e,s:sc(e.ids)+(fee===200&&e.c&&played(no)?RP(no)[e.c]||0:0)}));
   if(mine){let s=sc(mine.ids);if(fee===200&&mine.c&&played(no))s+=RP(no)[mine.c]||0;all.push({who:{name:S.user.name,team:S.user.team,me:true},ids:mine.ids,s})}
   all.sort((a,b)=>b.s-a.s);const pool$=all.length*fee*.8;return{all,pool:pool$,prizes:[.5,.3,.2].map(x=>Math.round(pool$*x)),mine,f}}
 function settle(){/* pay out finished contests once */
@@ -1695,7 +1696,7 @@ const COL='sft20_'+(D.short||'BBL').toLowerCase();
 let PUSHT=null;
 function pubDoc(){const mt={};Object.entries(S.mt||{}).forEach(([no,v])=>{if(v&&v.saved)mt[no]={ids:v.ids,c:v.c}});
   return{name:S.user?S.user.name:'',team:S.user?S.user.team:'',fav:S.user?S.user.fav:null,country:S.user?S.user.country:'',squad:S.squad,xi:S.xi,bench:S.bench,c:S.c,vc:S.vc,
-    rt:S.rt,hits:S.hits||{},mt,lgs:(S.leagues||[]).map(l=>l.code),lgn:Object.fromEntries((S.leagues||[]).map(l=>[l.code,l.name])),at:Date.now(),S:JSON.stringify(S)}}
+    rt:S.rt,hits:S.hits||{},mt,cont:Object.fromEntries(Object.entries(S.cont||{}).map(([k,v])=>[k,{ids:(v&&v.ids)||[]}])),mcont:Object.fromEntries(Object.entries(S.mcont||{}).map(([k,v])=>[k,{ids:(v&&v.ids)||[],c:(v&&v.c)||null}])),lgs:(S.leagues||[]).map(l=>l.code),lgn:Object.fromEntries((S.leagues||[]).map(l=>[l.code,l.name])),at:Date.now(),S:JSON.stringify(S)}}
 function push(){clearTimeout(PUSHT);PUSHT=setTimeout(async()=>{try{await NET.db.collection(COL).doc(NET.user.uid).set(JSON.parse(JSON.stringify(pubDoc())));if(NET.saveErr){NET.saveErr=false;render()}}catch(e){console.warn('save failed',e);if(!NET.saveErr){NET.saveErr=true;render()}}},1200)}
 async function goOnline(){if(SIM&&window.CRIZO_FS){window.CRIZO_FS.collection(COL+'_meta').doc('clock').onSnapshot(d=>{NET.shared=true;NET.clock=d.exists?{next:d.data().next||1,tossed:!!d.data().tossed}:{next:1,tossed:false};simApply();afterFeed()},()=>{})}
   if((DEMO&&!SIM)||!window.claude||!window.claude.use)return;
@@ -1708,7 +1709,7 @@ async function goOnline(){if(SIM&&window.CRIZO_FS){window.CRIZO_FS.collection(CO
     S.uid=user.uid;store.set(KEY,S)}catch(e){console.warn(e)}
   NET.on=true;
   db.collection(COL).onSnapshot(q=>{NET.others=[];q.forEach(doc=>{if(doc.id===user.uid)return;const o=doc.data();if(!o.squad||o.squad.length!==15)return;
-    NET.others.push({id:doc.id,real:true,name:o.name||'Manager',team:o.team||'',fav:o.fav,country:o.country||'',squad:o.squad,xi:o.xi||[],bench:o.bench||[],c:o.c,vc:o.vc,rt:o.rt||{},hits:o.hits||{},mt:o.mt||{},lgs:o.lgs||[],lgn:o.lgn||{}})});
+    NET.others.push({id:doc.id,real:true,name:o.name||'Manager',team:o.team||'',fav:o.fav,country:o.country||'',squad:o.squad,xi:o.xi||[],bench:o.bench||[],c:o.c,vc:o.vc,rt:o.rt||{},hits:o.hits||{},mt:o.mt||{},cont:o.cont||{},mcont:o.mcont||{},lgs:o.lgs||[],lgn:o.lgn||{}})});
     const a=document.activeElement;if(!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()});
   if(S.user)push();render()}
 if(SIM)simApply();FX.forEach(f=>rebuild(f.no));lockRounds();
