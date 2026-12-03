@@ -1560,7 +1560,8 @@ function render(){lockRounds();CHM={};GM_={};
   const badge=k=>k==='team'&&liveDot?'<i class="nbd live" aria-label="Round live"></i>':k==='match'&&inPlayM?'<i class="nbd live" aria-label="Match live"></i>':k==='match'&&openN?`<i class="nbd n">${Math.min(openN,9)}</i>`:'';
   document.getElementById('bnav').innerHTML=`<div class="dock">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-current="${V.tab===k?'page':'false'}"><span class="ni">${NI[k]}${badge(k)}</span><span class="nl">${l}</span></button>`).join('')}</div>`;
   const app=document.getElementById('app');
-  app.innerHTML=V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg();if(V.tab==='home')cbScroll(V.cb||0,false);
+  const netWarn=NET.saveErr?`<div class="note or" style="margin-bottom:12px"><b>Your team is saved on this phone but isn't reaching the shared table yet.</b> Keep playing; it will catch up by itself once the connection works.</div>`:'';
+  app.innerHTML=netWarn+(V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg());if(V.tab==='home')cbScroll(V.cb||0,false);
   if(V.noKeep){V.noKeep=false}else if(sameView){const restore=()=>{kept.forEach(([sel,i,t,l])=>{const e=document.querySelectorAll(sel)[i];if(e){e.scrollTop=t;e.scrollLeft=l}});if(Math.abs(scrollY-wy)>1)scrollTo(0,wy)};restore();requestAnimationFrame(restore)}
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
   if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='pick'?dPick(d.role):dOnboard();
@@ -1695,7 +1696,7 @@ let PUSHT=null;
 function pubDoc(){const mt={};Object.entries(S.mt||{}).forEach(([no,v])=>{if(v&&v.saved)mt[no]={ids:v.ids,c:v.c}});
   return{name:S.user?S.user.name:'',team:S.user?S.user.team:'',fav:S.user?S.user.fav:null,country:S.user?S.user.country:'',squad:S.squad,xi:S.xi,bench:S.bench,c:S.c,vc:S.vc,
     rt:S.rt,hits:S.hits||{},mt,lgs:(S.leagues||[]).map(l=>l.code),lgn:Object.fromEntries((S.leagues||[]).map(l=>[l.code,l.name])),at:Date.now(),S:JSON.stringify(S)}}
-function push(){clearTimeout(PUSHT);PUSHT=setTimeout(async()=>{try{await NET.db.collection(COL).doc(NET.user.uid).set(JSON.parse(JSON.stringify(pubDoc())))}catch(e){console.warn('save failed',e)}},1200)}
+function push(){clearTimeout(PUSHT);PUSHT=setTimeout(async()=>{try{await NET.db.collection(COL).doc(NET.user.uid).set(JSON.parse(JSON.stringify(pubDoc())));if(NET.saveErr){NET.saveErr=false;render()}}catch(e){console.warn('save failed',e);if(!NET.saveErr){NET.saveErr=true;render()}}},1200)}
 async function goOnline(){if(SIM&&window.CRIZO_FS){window.CRIZO_FS.collection(COL+'_meta').doc('clock').onSnapshot(d=>{NET.shared=true;NET.clock=d.exists?{next:d.data().next||1,tossed:!!d.data().tossed}:{next:1,tossed:false};simApply();afterFeed()},()=>{})}
   if((DEMO&&!SIM)||!window.claude||!window.claude.use)return;
   const db=await window.claude.use('db');NET.ready=true;if(!db){render();return}
