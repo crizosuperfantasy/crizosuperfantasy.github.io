@@ -758,6 +758,12 @@ details>summary{list-style-position:inside}
 .pvst .pvme::before{content:"";position:absolute;inset:0;background:var(--sparkle);opacity:.4;z-index:-1}
 .pvst .pvme b{font-size:58px;color:var(--lime)}.pvst .pvme span{color:#fff}
 .pvsub{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 14px}
+.rstr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.rstr>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.rstr button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 0;text-align:left}
+.rstr button+button{border-top:1px solid var(--line)}
+.rstr img{width:30px;height:30px;object-fit:contain}.rstr button span{flex:1;min-width:0}.rstr b{display:block;font-weight:600;font-size:15px}.rstr small{color:var(--mute);font-size:13px}
+.rstr i{font-style:normal;font-weight:600;font-size:14px;background:var(--lime);border-radius:999px;padding:6px 12px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1370,6 +1376,7 @@ function vTr(){const building=isBuilding();const n=editR();
      <button class="ad${on?' rm':''}" data-a="${on?'rel':'add'}" data-id="${p.id}" ${!on&&w?'disabled':''} aria-label="${on?'Release':'Add'} ${esc(p.name)}">${on?'×':'+'}</button></div>`}).join('')||'<div class="note">No players match. Clear a filter.</div>'}</div></div>`;
   return `<div class="sech"><h2>${building?'Build your squad':`Round ${n??''} transfers`}</h2><span class="mute">${building?'Fifteen players, Rs 100m':`Changes to your team for round ${n??'–'}`}</span></div>
   ${purse}
+  ${!building&&((S.out||[]).length||S.pend.length)?`<div class="rstr"><span>Taken out this round</span>${[...(S.out||[]).map(o=>({o})),...S.pend.map(t=>({o:t.out,i:t.in}))].filter(x=>P[x.o]).map(x=>`<button data-a="restore" data-id="${x.o}"><img src="${kit(P[x.o].team)}" alt=""><span><b>${esc(P[x.o].name)}</b><small>${x.i&&P[x.i]?`Replaced by ${esc(sur(P[x.i].name))}`:'Slot empty'}</small></span><i>Restore</i></button>`).join('')}</div>`:''}
   ${building?`<div class="note" style="margin-bottom:12px">Pick 2 keepers, 5 batters, 4 all-rounders and 4 bowlers, at most ${TEAMCAP} from one team. Tap an empty shirt to see players for that spot.</div>`
    :`<p class="mute" style="margin:0 2px 12px;font-size:14px">${preseason()?'Transfers are free and unlimited until round 1 starts.':`${FREE_TR} free transfers a round, and any you don't use carry over to the next. Each one over costs Rs ${PAYFEE} from your wallet.`} Tap a player on the pitch to release him.</p>`}
   <div class="trgrid"><div>${squadPitch(ids)}<div class="row" style="margin-top:12px">${building?`<button class="btn" data-a="autosq">Auto pick</button>`:''}<button class="btn" data-a="resetsq" ${(!building&&!S.base)?'disabled':''}>${building?'Clear':'Undo transfers'}</button>${!building&&preseason()?`<button class="btn" data-a="relall">Release all</button>`:''}</div>${!building&&preseason()?`<p class="mute" style="font-size:13px;margin:8px 2px 0">Before round 1 locks you can release your whole squad and start again for free.</p>`:''}</div>${panel}</div>
@@ -1787,6 +1794,7 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='subto'){const s=V.subSel,n=rsel();V.subSel=null;if(!canSwapR(n,s,id))return render();
     fwd(n,(L,k)=>swapIn(L,s,id,k));save();toast('Substitution made.');return}
   if(a==='trn'){const r=P[id].role;relPlayer(id);V.tab='team';V.mode='next';V.nrv='tr';V.flt.role=r;V.dlg=null;V.noKeep=true;render();const pp=document.getElementById('plpanel');if(pp)pp.scrollIntoView({block:'start'});return}
+  if(a==='restore'){restorePl(id);toast(`${esc(P[id].name)} is back in your squad.`);return render()}
   if(a==='rel'){relPlayer(id);if(d&&d.t==='p')V.dlg=null;return render()}
   if(a==='add'||a==='addc'){addPlayer(id);if(a==='addc')V.dlg=null;return render()}
   if(a==='trmode'){V.trmode=el.dataset.v;return render()}
@@ -1877,6 +1885,11 @@ function addPlayer(id){const p=P[id];if(whyNot(S.squad,p))return;
   if(o===id){S.squad.push(id);arrange();if(!S.pend.length&&!(S.out||[]).length)S.base=null;save();return}
   S.squad.push(id);S.pend.push({out:o,in:id});
   S.xi=S.xi.map(x=>x===o?id:x);S.bench=S.bench.map(x=>x===o?id:x);if(S.c===o)S.c=id;if(S.vc===o)S.vc=id;save()}
+/* bring back a player you took out, undoing the swap he was part of */
+function restorePl(o){if(S.squad.includes(o))return;const i=S.pend.findIndex(t=>t.out===o);
+  if(i>=0){const t=S.pend[i];S.pend.splice(i,1);S.squad=S.squad.filter(x=>x!==t.in).concat(o);S.xi=S.xi.map(x=>x===t.in?o:x);S.bench=S.bench.map(x=>x===t.in?o:x);if(S.c===t.in)S.c=o;if(S.vc===t.in)S.vc=o}
+  else{S.out=(S.out||[]).filter(x=>x!==o);S.squad.push(o)}
+  arrange();if(!S.pend.length&&!(S.out||[]).length)S.base=null;save()}
 function undoTr(){if(!S.base)return;Object.assign(S,JSON.parse(JSON.stringify(S.base)));S.base=null;S.pend=[];S.out=[]}
 const snap=()=>{if(!S.base)S.base=JSON.parse(JSON.stringify({squad:S.squad,xi:S.xi,bench:S.bench,c:S.c,vc:S.vc}))};
 
