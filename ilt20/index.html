@@ -1049,9 +1049,9 @@ function rebuild(no){const M=MATCH[no];if(!M||!M.st||!played(no)){delete RES[no]
   /* everyone in the XI scores from the first ball, even before he bats, bowls or fields */
   ids.forEach(id=>{const s=stat0(M.st[id]||[]);pts[id]=baseRows(s).reduce((a,r)=>a+r[2],0)});
   if(done(no)&&mst(no)==='completed'&&M.bonus){Object.entries(M.bonus).forEach(([id,b])=>{if(id in pts){bonus[id]=b;pts[id]+=b}})}
-  else if(done(no)&&mst(no)==='completed'){ids.slice().sort((a,b)=>influence(stat0(M.st[b]))-influence(stat0(M.st[a]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i})}
+  else if(done(no)&&mst(no)==='completed'){ids.slice().sort((a,b)=>influence(stat0(M.st[b]||[]))-influence(stat0(M.st[a]||[]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i})}
   RES[no]={pts,st:M.st,bonus,live:!done(no)}}
-const stat0=a=>{const o={};SL.forEach((k,i)=>o[k]=+a[i]||0);return o};
+const stat0=a=>{a=a||[];const o={};SL.forEach((k,i)=>o[k]=+a[i]||0);return o};
 
 /* ---------- the feed: Roanuz through the sft20-live Worker ---------- */
 const MKEY=KEY+'_matches';
