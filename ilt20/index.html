@@ -784,7 +784,7 @@ const RO=['WK','BAT','AR','BOWL'];
 const RN={WK:['Keepers','Keeper'],BAT:['Batters','Batter'],AR:['All-rounders','All-rounder'],BOWL:['Bowlers','Bowler']};
 const QUOTA={WK:2,BAT:5,AR:4,BOWL:4};          // 15-man squad
 const XIMIN={WK:1,BAT:3,AR:1,BOWL:3};          // starting XI
-const BUDGET=100,MBUDGET=85,TEAMCAP=4,HIT=4,PAYFEE=100,FREE_TR=4,MCHANGES=3;
+const BUDGET=100,MBUDGET=85,TEAMCAP=4,HIT=4,PAYFEE=100,FREE_TR=5,MCHANGES=3;
 const CFEE=[50,100,200],CN={50:3,100:5,200:11};
 const COUNTRIES=['Pakistan','United Arab Emirates','United Kingdom','Saudi Arabia','United States','Canada','Australia','Qatar'];
 
@@ -911,7 +911,9 @@ const locked=(id,n)=>rOpen(n);
 const preseason=()=>!rOpen(1);
 const win=()=>{const r=editR();return r?[r]:[]};
 const rsel=()=>editR();
-const freeLeft=()=>{const r=editR();return r?Math.max(0,FREE_TR-((S.trUsed||{})[r]||0)):0};
+/* five free transfers each round from round 2; any not used carry over to the next round */
+const trBank=n=>{if(n<2)return 0;let b=0;for(let k=2;k<=n;k++){b+=FREE_TR;if(k<n)b-=((S.trUsed||{})[k]||0)}return Math.max(0,b)};
+const freeLeft=()=>{const r=editR();return r?Math.max(0,trBank(r)-((S.trUsed||{})[r]||0)):0};
 const nextTeamRound=t=>RNDS.find(n=>TG[t][n].some(no=>!played(no)))??null;
 
 /* ---------- scoring ---------- */
@@ -1138,8 +1140,9 @@ const canSwapR=(n,a,b)=>swapIn(tmpl(),a,b);
 const repL=(L,o,i)=>{L.xi=L.xi.map(x=>x===o?i:x);L.bench=L.bench.map(x=>x===o?i:x);if(L.c===o)L.c=i;if(L.vc===o)L.vc=i};
 /* in-round transfers: during a live round you can sell a player who hasn't played yet, or was left out of his XI,
    for one whose match for that round is still to come. It counts against that round's 4 and carries into later rounds */
-const trLeft=n=>Math.max(0,FREE_TR-((S.trUsed||{})[n]||0));
-const canSell=(n,id)=>S.rt[n]&&(S.rt[n].xi.includes(id)||S.rt[n].bench.includes(id))&&S.squad.includes(id)&&rStatus(id,n)!=='in';
+const trLeft=n=>Math.max(0,trBank(n)-((S.trUsed||{})[n]||0));
+/* no transfers once a round has started: changes go on next round's team */
+const canSell=(n,id)=>false;
 function buyOpts(n,out){const p=P[out],rest=S.squad.filter(x=>x!==out),bank=BUDGET-cost(S.squad);
   return Object.values(P).filter(q=>q.role===p.role&&!S.squad.includes(q.id)&&hasLeft(q.id,n)&&q.price<=p.price+bank+1e-9&&!whyNot(rest,q)&&(q.em||!p.em||(counts(rest).e>=EMIN_SQ&&!(S.rt[n].xi.includes(out)&&counts(S.rt[n].xi).e<=EMIN_XI)))).sort((a,b)=>seasonPts(b.id)-seasonPts(a.id)||a.price-b.price)}
 /* why a player in a live round can't be transferred, or '' if he can */
@@ -1204,8 +1207,8 @@ function guide(){const r=editR(),L=liveRs(),ready=S.squad.length===15&&S.xi.leng
   if(!ready)return `<div class="steps"><div class="step on"><b>1</b><div><h3>Build your squad</h3><p>Fifteen players for Rs 100m. Transfers are free and unlimited until round 1 starts.</p><button class="btn pri sm" data-a="tab" data-v="tr">Build squad</button></div></div></div>`;
   const fm=r?firstMatch(r):null;
   return `<div class="steps">
-   ${L.length?`<div class="step"><b>${L.length>1?L.join('+'):L[0]}</b><div><h3>Round${L.length>1?'s':''} ${L.join(' and ')} in play</h3><p>${L.map(n=>`Round ${n}: ${teamsPlayed(n)} of ${gmN(n)} matches played`).join('. ')}. If a starter didn't play, bring on a bench player or transfer him, or let the bench cover him automatically.</p><button class="btn dk sm" data-a="tab" data-v="live">Round ${L[0]}</button></div></div>`:''}
-   ${r?`<div class="step on"><b>${r}</b><div><h3>Pick your round ${r} team</h3><p>Locks at the first ball of match ${fm.no}, ${esc(when(fm))}. ${preseason()?'Transfers are unlimited until then.':`${freeLeft()} of ${FREE_TR} free transfers left for this round.`}</p><div class="row"><button class="btn pri sm" data-a="tab" data-v="team">Round ${r} team</button><button class="btn sm" data-a="tab" data-v="tr">Transfers</button></div></div></div>`:`<div class="step"><b>✓</b><div><h3>League stage done</h3><p>All ${NUMW(NR)} rounds have started.</p></div></div>`}
+   ${L.length?`<div class="step"><b>${L.length>1?L.join('+'):L[0]}</b><div><h3>Round${L.length>1?'s':''} ${L.join(' and ')} in play</h3><p>${L.map(n=>`Round ${n}: ${teamsPlayed(n)} of ${gmN(n)} matches played`).join('. ')}. If a starter didn't play, bring on a bench player, or let the bench cover him automatically.</p><button class="btn dk sm" data-a="tab" data-v="live">Round ${L[0]}</button></div></div>`:''}
+   ${r?`<div class="step on"><b>${r}</b><div><h3>Pick your round ${r} team</h3><p>Locks at the first ball of match ${fm.no}, ${esc(when(fm))}. ${preseason()?'Transfers are unlimited until then.':`${freeLeft()} free transfer${freeLeft()===1?'':'s'} left for this round. Any you don't use carry over.`}</p><div class="row"><button class="btn pri sm" data-a="tab" data-v="team">Round ${r} team</button><button class="btn sm" data-a="tab" data-v="tr">Transfers</button></div></div></div>`:`<div class="step"><b>✓</b><div><h3>League stage done</h3><p>All ${NUMW(NR)} rounds have started.</p></div></div>`}
   </div>`}
 /* home: best players so far, and a mini leaderboard you can switch between the league and the last match */
 function topPlayers(){const ps=Object.values(P).map(p=>({p,t:seasonPts(p.id),a:apps(p.id)})).filter(x=>x.a).sort((a,b)=>b.t-a.t||a.p.price-b.p.price).slice(0,8);
@@ -1253,7 +1256,7 @@ function vHome(){
   return `<button class="hero herob" data-a="tab" data-v="${ready?'team':'tr'}" aria-label="${esc(heroCta)}">${heroOv}${D.logo?`<span class="hlogo"><img src="${D.logo}" alt="${esc(ED.short)}"><span class="kick">${DEMOLBL?'Demo season':'Season 5, 2026'}</span></span>`:`<span class="kick">${esc(ED.label)}${DEMOLBL?', demo season':''}</span>`}
    <span class="big g"><span>Super Fantasy</span><br><span class="l">T20</span></span>
    <span class="hbig"><span>Pick fifteen.</span><span>Play eleven.</span><span>Win the season.</span></span>
-   <span class="hp">Rs 100m for your squad. Pick your eleven each round, use ${NUMW(FREE_TR)} free transfers, and climb the league over ${NUMW(NR)} rounds.</span>
+   <span class="hp">Rs 100m for your squad. Pick your eleven each round, get ${NUMW(FREE_TR)} free transfers a round, and climb the league over ${NUMW(NR)} rounds.</span>
    <span class="hcta">${esc(heroCta)}</span></button>
   ${contestBar()}
   <div class="sec"><div class="sech"><h2>What to do now</h2></div>${guide()}</div>
@@ -1312,7 +1315,7 @@ function vTeam(){if(S.squad.length!==15||S.xi.length!==11)return needSquad();
   const sel=V.subSel;const cls=id=>{if(!sel)return'';if(id===sel)return' sel';return canSwapR(n,sel,id)?' tgt':' dim'};
   const live=liveRs();
   return `<div class="sech"><h2>Round ${n} team</h2><span class="mute">Locks ${esc(when(fm))}</span></div>
-  <div class="note lime" style="margin-bottom:12px">This is your team for round ${n}: matches ${GM[n][0]} to ${GM[n][GM[n].length-1]}, ${fx(GM[n][0]).date.slice(4)} to ${fx(GM[n][GM[n].length-1]).date.slice(4)}.${(()=>{const d=TEAMS.filter(t=>TG[t][n].length>1),b=TEAMS.filter(t=>!TG[t][n].length);return (d.length?` Two games: ${d.map(shortT).join(', ')}.`:'')+(b.length?` No game: ${b.map(shortT).join(', ')}.`:'')})()} It locks at the first ball of match ${fm.no}. ${preseason()?'Transfers are unlimited until then.':`You have <b>${freeLeft()} of ${FREE_TR}</b> free transfers left for this round.`}${live.length?` <button class="btn sm" data-a="mode" data-v="live">See round ${live[0]} points</button>`:''}</div>
+  <div class="note lime" style="margin-bottom:12px">This is your team for round ${n}: matches ${GM[n][0]} to ${GM[n][GM[n].length-1]}, ${fx(GM[n][0]).date.slice(4)} to ${fx(GM[n][GM[n].length-1]).date.slice(4)}.${(()=>{const d=TEAMS.filter(t=>TG[t][n].length>1),b=TEAMS.filter(t=>!TG[t][n].length);return (d.length?` Two games: ${d.map(shortT).join(', ')}.`:'')+(b.length?` No game: ${b.map(shortT).join(', ')}.`:'')})()} It locks at the first ball of match ${fm.no}. ${preseason()?'Transfers are unlimited until then.':`You have <b>${freeLeft()}</b> free transfer${freeLeft()===1?'':'s'} for this round, including any carried over.`}${live.length?` <button class="btn sm" data-a="mode" data-v="live">See round ${live[0]} points</button>`:''}</div>
   ${sel?`<div class="note" style="margin-bottom:12px">Substitute <b>${esc(P[sel].name)}</b>: tap a highlighted player to swap them. <button class="btn sm" data-a="subx">Cancel</button></div>`:''}
   ${pitchHTML(L.xi,L.bench,{c:L.c,vc:L.vc,val,act:sel?'subto':'pcard',cls,benchTitle:'Bench, in order'})}
   <div class="row" style="margin-top:12px"><button class="btn" data-a="nrv" data-v="tr">Make transfers</button></div>
@@ -1343,7 +1346,7 @@ function vTr(){const building=isBuilding();const n=editR();
   const pend=S.pend.length,free=preseason()?pend:Math.min(freeLeft(),pend),extra=pend-free;
   const purse=`<div class="purse"><div class="pm ${left<0?'neg':''}"><b>${left<0?'−'+m(-left):m(left)}</b><span>${left<0?'Over budget, so this can\'t be saved yet':'Money left'}</span></div>
    <div><b>${ids.length}/15</b><span>Players</span></div>
-   ${building?`<div><b>${Object.values(counts(ids).t).length?Math.max(...Object.values(counts(ids).t)):0}/${TEAMCAP}</b><span>Most from one team</span></div>`:`<div><b>${preseason()?'Free':Math.max(0,freeLeft()-pend)+' of '+FREE_TR}</b><span>${preseason()?'Until round 1':'Free left'}</span></div><div class="${extra?'hit':''}"><b>${extra?'Rs '+extra*PAYFEE:'None'}</b><span>${extra?`${extra} extra, from your wallet`:'Extra cost'}</span></div>`}</div>`;
+   ${building?`<div><b>${Object.values(counts(ids).t).length?Math.max(...Object.values(counts(ids).t)):0}/${TEAMCAP}</b><span>Most from one team</span></div>`:`<div><b>${preseason()?'Free':Math.max(0,freeLeft()-pend)}</b><span>${preseason()?'Until round 1':'Free left'}</span></div><div class="${extra?'hit':''}"><b>${extra?'Rs '+extra*PAYFEE:'None'}</b><span>${extra?`${extra} extra, from your wallet`:'Extra cost'}</span></div>`}</div>`;
   const panel=`<div id="plpanel"><div class="sech" style="margin:0"><h3 style="font-size:18px">Players</h3><span class="mute">${list.length} shown</span></div>
    <input class="inp" id="q" placeholder="Search by name" value="${esc(fl.q)}" style="margin:8px 0" autocomplete="off">
    <div class="chips" style="margin-bottom:8px">${['ALL',...RO,...(EMIN_SQ?['EM']:[])].map(r=>`<button class="chip${fl.role===r?' on':''}" data-a="frole" data-v="${r}">${r==='ALL'?'All':r==='EM'?'Emerging':RN[r][0]}</button>`).join('')}</div>
@@ -1355,7 +1358,7 @@ function vTr(){const building=isBuilding();const n=editR();
   return `<div class="sech"><h2>${building?'Build your squad':`Round ${n??''} transfers`}</h2><span class="mute">${building?'Fifteen players, Rs 100m':`Changes to your team for round ${n??'–'}`}</span></div>
   ${purse}
   ${building?`<div class="note" style="margin-bottom:12px">Pick 2 keepers, 5 batters, 4 all-rounders and 4 bowlers, at most ${TEAMCAP} from one team. Tap an empty shirt to see players for that spot.</div>`
-   :`<p class="mute" style="margin:0 2px 12px;font-size:14px">${preseason()?'Transfers are free and unlimited until round 1 starts.':`${FREE_TR} free transfers a round, they don't carry over. Each one over costs Rs ${PAYFEE} from your wallet.`} Tap a player on the pitch to release him.</p>`}
+   :`<p class="mute" style="margin:0 2px 12px;font-size:14px">${preseason()?'Transfers are free and unlimited until round 1 starts.':`${FREE_TR} free transfers a round, and any you don't use carry over to the next. Each one over costs Rs ${PAYFEE} from your wallet.`} Tap a player on the pitch to release him.</p>`}
   <div class="trgrid"><div>${squadPitch(ids)}<div class="row" style="margin-top:12px">${building?`<button class="btn" data-a="autosq">Auto pick</button>`:''}<button class="btn" data-a="resetsq" ${(!building&&!S.base)?'disabled':''}>${building?'Clear':'Undo transfers'}</button>${!building&&preseason()?`<button class="btn" data-a="relall">Release all</button>`:''}</div>${!building&&preseason()?`<p class="mute" style="font-size:13px;margin:8px 2px 0">Before round 1 locks you can release your whole squad and start again for free.</p>`:''}</div>${panel}</div>
   <div class="sum${left<0?' over':''}"><div style="flex:1"><b class="${left<0?'dn':''}">${left<0?'−'+m(-left):m(left)}</b><span>${left<0?`over budget. Swap in someone cheaper to ${building?'save your squad':'confirm'}`:`left, ${ids.length}/15 players${extra?`, ${extra} extra transfer${extra>1?'s':''}`:''}`}</span></div>
    ${building?`<button class="btn pri" data-a="savesq" ${squadOk(ids)?'':'disabled'}>Save squad</button>`:`<button class="btn pri" data-a="conftr" ${squadOk(ids)&&pend?'':'disabled'}>Confirm ${pend||''} transfer${pend===1?'':'s'}</button>`}</div>`}
@@ -1449,10 +1452,9 @@ function vPoints(){if(S.squad.length!==15)return needSquad();const opened=RNDS.f
    <div class="tiles"><div class="tile"><b>${fmt(s.total)}</b><span>Your points</span></div><div class="tile"><b>${avg}</b><span>Average</span></div><div class="tile"><b>${fmt(rows[0].gw)}</b><span>Highest</span></div><div class="tile"><b>${teamsPlayed(n)}/${gmN(n)}</b><span>Matches played</span></div></div>
    ${!rClosed(n)&&L.xi.some(id=>rStatus(id,n)==='out')?`<div class="note or" style="margin-bottom:10px"><b>Didn't play:</b>${L.xi.filter(id=>rStatus(id,n)==='out').map(id=>{const auto=s.subs.find(x=>x.out===id);return `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(P[id].name)}${auto?`, covered by ${esc(sur(P[auto.in].name))} automatically`:''}<span class="mute" style="display:block;font-size:13px">${auto?'':esc(benchWhy(n,id,s))}</span></span><span class="row" style="gap:6px">${subOpts(n,id).length?`<button class="btn sm ora" data-a="msub" data-id="${id}" data-r="${n}">${auto?'Choose another':'Substitute'}</button>`:''}${canSell(n,id)?`<button class="btn sm" data-a="ltr" data-r="${n}" data-id="${id}">Transfer</button>`:''}</span></div>`}).join('')}
      <div class="mute" style="font-size:13px;margin-top:6px">If you don't choose, your first bench player who has played this round comes on automatically.</div></div>`:''}
-   ${!rClosed(n)?`<div class="note" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>Round ${n} transfers: ${trLeft(n)} of ${FREE_TR} free left.</b> Sell a player who hasn't played yet, or was left out, for one who still plays this round.</span><button class="btn sm dk" data-a="ltr" data-r="${n}">Make a transfer</button></div>`:''}
    ${s.subs.length&&rClosed(n)?`<div class="note lime" style="margin-bottom:10px">Bench: ${s.subs.map(x=>`${esc(sur(P[x.in].name))} on for ${esc(sur(P[x.out].name))}`).join(', ')}.</div>`:''}
    ${s.hits?`<div class="note or" style="margin-bottom:10px">Extra transfers: -${s.hits*HIT} points this round.</div>`:''}
-   ${!rClosed(n)?`<p class="trkey"><span class="trb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span> You can still transfer these players this round. Tap one to swap him.</p>`:''}
+   ${false?`<p class="trkey"><span class="trb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span> You can still transfer these players this round. Tap one to swap him.</p>`:''}
    ${pitchHTML(s.rows.map(r=>r.id),s.bench,{c:s.cap,vc:null,val,act:'pgcard',rn:n,noch:true,benchTitle:'Bench, not counted',tr:id=>!rClosed(n)&&canSell(n,id)})}`}
 function dLiveTr(n,out){const L=S.rt[n];const free=trLeft(n)>0;
   if(!out){const sell=[...L.xi,...L.bench].filter(id=>canSell(n,id));
@@ -1662,7 +1664,7 @@ function dHow(){return `<h2>Full rules</h2><div class="row" style="margin:-2px 0
  <p><b>Your squad.</b> Fifteen players for Rs 100m: 2 keepers, 5 batters, 4 all-rounders, 4 bowlers, at most ${TEAMCAP} from one team. Eleven start each round, with at least 1 keeper, 3 batters, 1 all-rounder, 3 bowlers.</p>
  <p><b>Prices.</b> The biggest stars cost Rs ${fmt(MAXP)}m, the next tier Rs 8m, regular starters Rs 6.5m and the rest Rs ${fmt(MINP)}m. The prices are set so that at most four of the Rs ${fmt(MAXP)}m stars fit in one squad, and four only if everyone else is from the cheapest group. Three stars leave room for a couple of Rs 8m players.</p>
  <p><b>Captain.</b> Scores double. If he doesn't play, your vice-captain scores double.</p>
- <p><b>Transfers.</b> Unlimited before round 1. Then each round has ${FREE_TR} free transfers, which don't carry over. Use them on next round's team, or during a round: while a round is being played you can sell a player who hasn't played yet, or was left out of his XI, for one whose match that round is still to come. An in-round transfer counts only against that round and stays in your squad for the rounds after. Each extra transfer costs Rs ${PAYFEE} from your wallet.</p>
+ <p><b>Transfers.</b> Unlimited before round 1. Then each round brings ${FREE_TR} free transfers, and any you don't use carry over to the next round. Once a round starts your team is locked: no transfers until the next round. You can still bring on bench players for starters who didn't play. Each extra transfer costs Rs ${PAYFEE} from your wallet.</p>
  <p><b>Match day.</b> A game for every match, open to everyone. Pick eleven from the two squads, Rs 85m, at most 7 from one side. When the XIs are named at the toss, make up to ${MCHANGES} free changes before the first ball.</p>
  <p><b>Match games.</b> Inside each match: Rs 50 to pick your top three, Rs 100 for five, Rs 200 to enter your match eleven. 80% of entries is paid out to the top three.</p></div>`}
 /* ---------- how to play: a short walkthrough for new players, reopened any time from How to play ---------- */
@@ -1688,8 +1690,8 @@ function tutSlides(){const ex1={r:34,b:20,out:1,w:0,o:0,rc:0,m:0,ct:1,st:0,ro:0,
    <p class="mute" style="font-size:13.5px">Points come in live while the match is on, updating every 30 seconds, and become final when it ends.</p>`],
   ['Captain and bench','Double points, and cover',`<p><b>Your captain scores double.</b> If he doesn't play, your vice-captain scores double instead.</p>
    <p>If a starter doesn't play, your <b>first bench player who has played</b> comes on automatically, as long as your eleven keeps 1 keeper, 3 batters, 1 all-rounder and 3 bowlers. A spare all-rounder can cover a bowler. You can also choose the swap yourself.</p>`],
-  ['Transfers','Change your team',`<p>Before round 1, transfers are free and unlimited. After that you get <b>${FREE_TR} free transfers a round</b>, and they don't carry over. Each extra one costs Rs ${PAYFEE} from your wallet.</p>
-   <p>During a round you can still swap out a player who hasn't played yet, or was left out of his XI, for one whose match is still to come.</p>`],
+  ['Transfers','Change your team',`<p>Before round 1, transfers are free and unlimited. After that you get <b>${FREE_TR} free transfers a round</b>, and any you don't use carry over. Each extra one costs Rs ${PAYFEE} from your wallet.</p>
+   <p>Once a round starts, your team is locked until the next round. Make your changes before the deadline.</p>`],
   ['Match day','A game for every match',`<p>Pick eleven from the two squads: <b>Rs ${MBUDGET}m, no more than 7 from one side</b>, and a captain. When the XIs are named at the toss you get ${MCHANGES} free changes before the first ball.</p>
    <p>Then enter that match's contests: Rs 50 to pick your top three, Rs 100 for five, Rs 200 for your full eleven. The top three in each contest share the prize money.</p>`]]}
 function dTut(){const L=tutSlides(),i=Math.min(V.tut||0,L.length-1),[k,h,body]=L[i],first=!S.tutSeen;
