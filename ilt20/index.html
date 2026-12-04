@@ -1233,7 +1233,7 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
     lg=`<section class="fhlg"><h2>Leagues</h2><div class="fhbs2"><button data-a="hlgj">+ Join a league</button><button data-a="hlgn">Create a league</button></div>
      <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`<p class="mute">None yet. Make one and send the code to your friends.</p>`}
      <h3>General leagues</h3>${L.filter(l=>!l.priv).map(row).join('')}</section>`}
-  return `${card}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}${contestBar()}`}
+  return `${card}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
 function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. Each scores his team\'s match for this round.'],100:['Top five','Pick five players. Their round points add up.'],200:['Your eleven','Your round eleven and captain go in. The biggest prize pool.']};
   const T3m={50:['Top three','Pick the three players you think score most.'],100:['Top five','Pick five. Their points add up.'],200:['Your match XI','Your match eleven and captain enter the top game.']};
   return `<div class="cgrid">${CFEE.map(fee=>{const isR=kind==='r';const c=isR?rContest(ref,fee):mContest(ref,fee);const t=(isR?T3:T3m)[fee];
