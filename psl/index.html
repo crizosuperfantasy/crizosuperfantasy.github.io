@@ -981,8 +981,9 @@ function baseRows(s){const rows=[['Played','Yes',1]];
    runs with credit for scoring fast, wickets, runs saved against a par of 8 an over, and fielding */
 function influence(s){const bl=balls(s.o||0);return s.r+Math.max(0,s.r-s.b*1.3)*.5+s.w*25+(bl>=12?(8*bl/6-s.rc)*1.5:0)+s.ct*8+s.st*10+s.ro*10}
 function rebuild(no){const M=MATCH[no];if(!M||!M.st||!played(no)){delete RES[no];return}
-  const pts={},bonus={};const ids=Object.keys(M.st).filter(id=>P[id]&&xiOf(no).has(id));
-  ids.forEach(id=>{const s=stat0(M.st[id]);pts[id]=baseRows(s).reduce((a,r)=>a+r[2],0)});
+  const pts={},bonus={};const ids=[...xiOf(no)].filter(id=>P[id]);
+  /* everyone in the XI scores from the first ball, even before he bats, bowls or fields */
+  ids.forEach(id=>{const s=stat0(M.st[id]||[]);pts[id]=baseRows(s).reduce((a,r)=>a+r[2],0)});
   if(done(no)&&mst(no)==='completed'&&M.bonus){Object.entries(M.bonus).forEach(([id,b])=>{if(id in pts){bonus[id]=b;pts[id]+=b}})}
   else if(done(no)&&mst(no)==='completed'){ids.slice().sort((a,b)=>influence(stat0(M.st[b]))-influence(stat0(M.st[a]))).slice(0,3).forEach((id,i)=>{bonus[id]=3-i;pts[id]+=3-i})}
   RES[no]={pts,st:M.st,bonus,live:!done(no)}}
