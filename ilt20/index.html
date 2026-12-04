@@ -745,6 +745,19 @@ details>summary{list-style-position:inside}
 @media(prefers-reduced-motion:reduce){.mclive .dot{animation:none}}
 .mcl2{display:flex;gap:18px;flex-wrap:wrap;color:#c9d6d9}.mcl2 b{color:#fff;font-weight:600}
 .mcl3{color:var(--lime);font-weight:600}
+/* FPL-style points header */
+.pvhead{text-align:center;font:600 20px Fira;margin:4px 0 10px}
+.pvnav{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:14px}
+.pvnav b{font:600 17px Fira;min-width:130px;text-align:center}
+.pvnav button{border:0;background:none;font-size:34px;line-height:1;color:var(--iron);padding:0 8px}.pvnav button:disabled{opacity:.2}
+.pvst{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:8px;margin-bottom:6px}
+.pvst>*{display:flex;flex-direction:column;align-items:center;border:0;background:none;color:var(--iron);padding:14px 4px}
+.pvst b{font:400 40px/1 Garp}.pvst span{font-size:16px;margin-top:8px;color:var(--mute)}
+.pvst button span{color:var(--iron);font-weight:600}
+.pvst .pvme{background:var(--iron);color:#fff;border-radius:18px;padding:20px 4px;position:relative;overflow:hidden;isolation:isolate}
+.pvst .pvme::before{content:"";position:absolute;inset:0;background:var(--sparkle);opacity:.4;z-index:-1}
+.pvst .pvme b{font-size:58px;color:var(--lime)}.pvst .pvme span{color:#fff}
+.pvsub{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 14px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1427,6 +1440,7 @@ function vLg(){const t=V.ptab&&V.ptab!=='points'?V.ptab:'leagues';
 function vLive(){const L=liveRs();const opened=RNDS.filter(n=>rOpen(n)&&S.rt[n]);const cur=opened.includes(shownR())?shownR():opened[opened.length-1];const pv=V.pv&&opened.includes(V.pv)?V.pv:cur;
   /* every round you've played, one tap away */
   const strip=opened.length>1?`<div class="rhist" role="tablist" aria-label="Your rounds">${opened.map(k=>{const sc=myScore(k);return `<button role="tab" aria-selected="${k===pv}" class="${k===pv?'on':''}${!rClosed(k)?' lv':''}" data-a="pv" data-v="${k}"><b>R${k}</b><span>${sc?fmt(sc.total):'–'}</span><small>${rClosed(k)?'Final':'Live'}</small></button>`}).join('')}</div>`:'';
+  if(D.fplHome){V.pv=pv;return vPoints()}
   return `${strip}${pv!==cur?`<div class="note" style="margin-bottom:12px">You're looking back at round ${pv}. <button class="btn sm" data-a="pv" data-v="${cur}">Back to round ${cur}</button></div>`:L.length?'':`<div class="note" style="margin-bottom:12px">${editR()?`Round ${shownR()} is finished. Round ${editR()} starts ${esc(when(firstMatch(editR())))}: set it up under Round ${editR()}, next.`:'The league stage is over.'}</div>`}
   ${vPoints()}`}
 /* My team: one toggle, the round being played and the round coming next */
@@ -1448,8 +1462,9 @@ function vPoints(){if(S.squad.length!==15)return needSquad();const opened=RNDS.f
   const rows=table(null,n);const avg=Math.round(rows.reduce((a,r)=>a+r.gw,0)/rows.length);
   const L=S.rt[n];const waiting=L.xi.filter(id=>rStatus(id,n)==='out'&&!s.subs.some(x=>x.out===id));
   return `
-   ${rProgress(n)}
-   <div class="tiles"><div class="tile"><b>${fmt(s.total)}</b><span>Your points</span></div><div class="tile"><b>${avg}</b><span>Average</span></div><div class="tile"><b>${fmt(rows[0].gw)}</b><span>Highest</span></div><div class="tile"><b>${teamsPlayed(n)}/${gmN(n)}</b><span>Matches played</span></div></div>
+   ${D.fplHome?`<div class="pvhead">${esc(S.user.team)}</div><div class="pvnav"><button data-a="pv" data-v="${n-1}" ${opened.includes(n-1)?'':'disabled'} aria-label="Previous round">‹</button><b>Round ${n}${rClosed(n)?'':', live'}</b><button data-a="pv" data-v="${n+1}" ${opened.includes(n+1)?'':'disabled'} aria-label="Next round">›</button></div>
+    <div class="pvst"><div><b>${avg}</b><span>Average</span></div><div class="pvme"><b>${fmt(s.total)}</b><span>Total pts</span></div>${rows[0].mg.me?`<div><b>${fmt(rows[0].gw)}</b><span>Highest</span></div>`:`<button data-a="mgr" data-v="${esc(rows[0].mg.id)}" data-r="${n}"><b>${fmt(rows[0].gw)}</b><span>Highest ›</span></button>`}</div><p class="pvsub">${teamsPlayed(n)} of ${gmN(n)} matches played${rows[0].mg.me?', and you top the round':`. Highest: ${esc(rows[0].mg.team||rows[0].mg.name)}`}</p>`:`${rProgress(n)}
+   <div class="tiles"><div class="tile"><b>${fmt(s.total)}</b><span>Your points</span></div><div class="tile"><b>${avg}</b><span>Average</span></div><div class="tile"><b>${fmt(rows[0].gw)}</b><span>Highest</span></div><div class="tile"><b>${teamsPlayed(n)}/${gmN(n)}</b><span>Matches played</span></div></div>`}
    ${!rClosed(n)&&L.xi.some(id=>rStatus(id,n)==='out')?`<div class="note or" style="margin-bottom:10px"><b>Didn't play:</b>${L.xi.filter(id=>rStatus(id,n)==='out').map(id=>{const auto=s.subs.find(x=>x.out===id);return `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(P[id].name)}${auto?`, covered by ${esc(sur(P[auto.in].name))} automatically`:''}<span class="mute" style="display:block;font-size:13px">${auto?'':esc(benchWhy(n,id,s))}</span></span><span class="row" style="gap:6px">${subOpts(n,id).length?`<button class="btn sm ora" data-a="msub" data-id="${id}" data-r="${n}">${auto?'Choose another':'Substitute'}</button>`:''}${canSell(n,id)?`<button class="btn sm" data-a="ltr" data-r="${n}" data-id="${id}">Transfer</button>`:''}</span></div>`}).join('')}
      <div class="mute" style="font-size:13px;margin-top:6px">If you don't choose, your first bench player who has played this round comes on automatically.</div></div>`:''}
    ${s.subs.length&&rClosed(n)?`<div class="note lime" style="margin-bottom:10px">Bench: ${s.subs.map(x=>`${esc(sur(P[x.in].name))} on for ${esc(sur(P[x.out].name))}`).join(', ')}.</div>`:''}
