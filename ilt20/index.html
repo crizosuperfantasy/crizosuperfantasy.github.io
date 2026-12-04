@@ -701,6 +701,9 @@ details>summary{list-style-position:inside}
 .fhr i.up::before{transform:translateY(2px) rotate(-135deg)}
 .fhl+.fhlg,.fh+.fhl{margin-top:14px}
 @media(min-width:900px){.fh{text-align:center}}
+.tb tr.tap{cursor:pointer}.tb tr.tap:hover td{background:#f7faf9}
+.tbar{margin-left:8px;color:var(--mute);font-family:Fira}
+.mgh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.mgh img{width:48px;height:48px;object-fit:contain;background:var(--bg);border-radius:12px;padding:4px}.mgh h2{font-size:24px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1365,7 +1368,7 @@ function mBoard(no){const xi=[...xiOf(no)];const rows=NET.on?NET.others.filter(o
    return{name:b.name,team:b.team,s:ids.reduce((a,id)=>a+(RP(no)[id]||0)*(id===c?2:1),0)}});
   const mt=S.mt[no];if(mt&&mt.saved)rows.push({name:S.user.name,team:S.user.team,me:true,s:mt.ids.reduce((a,id)=>a+(RP(no)[id]||0)*(mt.c===id?2:1),0)});
   return rows.sort((a,b)=>b.s-a.s)}
-const boardTable=rows=>`<table class="tb"><thead><tr><th>Rank</th><th>Team and manager</th><th class="r">Pts</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?'me':''}"><td class="num">${r.rk}</td><td><b style="font-weight:400">${esc(r.team)}</b><div class="mute" style="font-size:13px">${esc(r.name)}</div></td><td class="r num">${fmt(r.v)}</td></tr>`).join('')}</tbody></table>`;
+const boardTable=rows=>`<table class="tb"><thead><tr><th>Rank</th><th>Team and manager</th><th class="r">Pts</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?'me':''}${r.id&&!r.me?' tap':''}"${r.id&&!r.me?` data-a="mgr" data-v="${esc(r.id)}" data-r="${r.rn||''}"`:''}><td class="num">${r.rk}</td><td><b style="font-weight:400">${esc(r.team)}</b><div class="mute" style="font-size:13px">${esc(r.name)}</div></td><td class="r num">${fmt(r.v)}${r.id&&!r.me?'<span class="tbar" aria-hidden="true">›</span>':''}</td></tr>`).join('')}</tbody></table>`;
 
 /* performance: points, leagues, career stats */
 function vLg(){const t=V.ptab&&V.ptab!=='points'?V.ptab:'leagues';
@@ -1433,7 +1436,21 @@ function vBoard(){const k=V.lg;const back=`<div class="row" style="margin-bottom
   if(k==='sup'){const s=supporters();return back+`<h3 style="font-size:22px;margin-bottom:10px">Supporters league</h3><table class="tb"><thead><tr><th>Rank</th><th>Fans of</th><th class="r">Managers</th><th class="r">Avg pts</th></tr></thead><tbody>${s.map((x,i)=>`<tr class="${x.t===S.user.fav?'me':''}"><td class="num">${i+1}</td><td><span class="row" style="flex-wrap:nowrap;gap:8px"><img src="${kit(x.t)}" alt="" style="width:28px">${esc(T[x.t].name)}</span></td><td class="r">${x.n}</td><td class="r num">${fmt(Math.round(x.avg*10)/10)}</td></tr>`).join('')}</tbody></table>`}
   const l=myLeagues().find(x=>x.k===k);if(!l)return back;const rows=table(l.f,l.gw);
   return back+`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="font-size:22px">${esc(l.name)}</h3>${l.priv?`<span class="mute">Code ${l.priv.code}, share it with friends</span>`:''}</div>
-  ${boardTable(rows.slice(0,50).map((r,i)=>({rk:i+1,name:r.mg.name,team:r.mg.team,v:l.gw?r.gw:r.tot,me:r.mg.me})).concat(rankIn(rows)>50?[{rk:rankIn(rows),name:S.user.name,team:S.user.team,v:l.gw?rows[rankIn(rows)-1].gw:rows[rankIn(rows)-1].tot,me:true}]:[]))}`}
+  ${boardTable(rows.slice(0,50).map((r,i)=>({rk:i+1,id:r.mg.id,rn:l.gw||'',name:r.mg.name,team:r.mg.team,v:l.gw?r.gw:r.tot,me:r.mg.me})).concat(rankIn(rows)>50?[{rk:rankIn(rows),name:S.user.name,team:S.user.team,v:l.gw?rows[rankIn(rows)-1].gw:rows[rankIn(rows)-1].tot,me:true}]:[]))}`}
+/* another manager's team, for rounds that have started. Next round's picks stay hidden until it locks */
+function mgL(mg,n){return mg.real?(mg.rt||{})[n]:mg}
+function dMgr(id,rn){const mg=managers().find(m=>m.id===id);if(!mg)return `<h2>Team not found</h2>`;
+  const ops=RNDS.filter(n=>rOpen(n)&&mgL(mg,n));
+  const head=`<div class="mgh">${mg.fav&&T[mg.fav]?`<img src="${kit(mg.fav)}" alt="">`:''}<div><h2>${esc(mg.team||'Team')}</h2><span class="mute">${esc(mg.name)}</span></div></div>`;
+  if(!ops.length)return head+`<p class="note">You can see this team once round ${editR()||1} starts. Picks stay hidden until the deadline.</p>`;
+  const n=ops.includes(rn)?rn:ops[ops.length-1];const s=rScore(n,mgL(mg,n),null,mg.real?(mg.hits||{})[n]||0:0);const by=new Map(s.rows.map(r=>[r.id,r]));
+  const val=id=>{const r=by.get(id);const st=r?r.s:rStatus(id,n);if(st==='todo')return gwShort(id,n);if(st==='in')return fmt(r?r.p*r.x:rPts(n,id));return 'Out'};
+  val.cls=id=>{const r=by.get(id);const st=r?r.s:rStatus(id,n);return st==='todo'?'ir':st==='in'?(r?'':'ir'):'or'};
+  const rows=table(null,n);const rk=rows.findIndex(r=>r.mg.id===id)+1;
+  return head+(ops.length>1?`<div class="rhist" role="tablist" aria-label="Rounds">${ops.map(k=>`<button role="tab" aria-selected="${k===n}" class="${k===n?'on':''}${!rClosed(k)?' lv':''}" data-a="mgr" data-v="${esc(id)}" data-r="${k}"><b>R${k}</b><span>${fmt(mgRound(mg,k))}</span><small>${rClosed(k)?'Final':'Live'}</small></button>`).join('')}</div>`:'')
+   +`<div class="tiles" style="margin:10px 0"><div class="tile"><b>${fmt(s.total)}</b><span>Round ${n}${rClosed(n)?'':', live'}</span></div><div class="tile"><b>${fmt(mgTotal(mg))}</b><span>Season</span></div><div class="tile"><b>${rk?ordn(rk):'–'}</b><span>Round rank</span></div></div>
+   ${s.subs.length?`<div class="note lime" style="margin-bottom:10px">Bench: ${s.subs.map(x=>`${esc(sur(P[x.in].name))} on for ${esc(sur(P[x.out].name))}`).join(', ')}.</div>`:''}${s.hits?`<div class="note or" style="margin-bottom:10px">Extra transfers: -${s.hits*HIT} points.</div>`:''}
+   ${pitchHTML(s.rows.map(r=>r.id),s.bench,{c:s.cap,vc:null,val,act:'mgp',rn:n,noch:true,benchTitle:'Bench'})}`}
 function vContests(){const mine=[...Object.keys(S.mcont).map(k=>{const[n,f]=k.split('-');return{kind:'m',ref:+n,fee:+f}})];
   if(!mine.length)return `<div class="note">You haven't entered a contest yet. They open inside each match once its toss is done: pick your match eleven, then choose the Rs 50, Rs 100 or Rs 200 game.</div>`;
   return `<table class="tb"><thead><tr><th>Contest</th><th class="r">Place</th><th class="r">Pts</th></tr></thead><tbody>${mine.map(c=>{const x=c.kind==='r'?rContest(c.ref,c.fee):mContest(c.ref,c.fee);const i=x.all.findIndex(e=>e.who.me);const fin=c.kind==='r'?rClosed(c.ref):played(c.ref);
@@ -1632,7 +1649,7 @@ function render(){lockRounds();CHM={};GM_={};
   app.innerHTML=netWarn+(V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?vFix():V.tab==='match'?vMatch():vLg());if(V.tab==='home')cbScroll(V.cb||0,false);
   if(V.noKeep){V.noKeep=false}else if(sameView){const restore=()=>{kept.forEach(([sel,i,t,l])=>{const e=document.querySelectorAll(sel)[i];if(e){e.scrollTop=t;e.scrollLeft=l}});if(Math.abs(scrollY-wy)>1)scrollTo(0,wy)};restore();requestAnimationFrame(restore)}
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
-  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='pick'?dPick(d.role):dOnboard();
+  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='mgr'?dMgr(d.id,d.r):d.t==='pick'?dPick(d.role):dOnboard();
     const lockd=d.t==='ob'||(d.t==='tut'&&!S.tutSeen);const same=render.lastDlg===d.t;render.lastDlg=d.t;dl.innerHTML=`<div class="scrim" data-a="${lockd?'':'close'}"><div class="sheet${d.t==='tut'?' tut':''}${same?' still':''}" role="dialog" aria-modal="true">${lockd?'':`<button class="x" data-a="close" aria-label="Close">×</button>`}${inner}</div></div>`;document.body.style.overflow='hidden'}
   else{dl.innerHTML='';document.body.style.overflow='';render.lastDlg=null}
   document.getElementById('toast').innerHTML=V.toast?`<div class="toast" role="status">${V.toast}</div>`:'';
@@ -1713,6 +1730,8 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='signout'){window.CRIZO_AUTH&&window.CRIZO_AUTH.signOut();return}
   if(a==='cb'){CBHOLD=Date.now()+20000;cbScroll(+el.dataset.v);return}
   if(a==='lgo'){V.lg=el.dataset.v||null;return render()}
+  if(a==='mgr'){V.dlg={t:'mgr',id:el.dataset.v,r:+el.dataset.r||null};return render()}
+  if(a==='mgp'){V.dlg={t:'p',id:el.dataset.id,rr:V.dlg&&V.dlg.r||shownR(),ro:true};return render()}
   if(a==='hlg'){V.tab='lg';V.ptab='leagues';V.lg=el.dataset.v||null;scrollTo(0,0);return render()}
   if(a==='hlgj'||a==='hlgn'){V.tab='lg';V.ptab='leagues';V.lg=null;V.dlg={t:a==='hlgj'?'lgjoin':'lgnew'};return render()}
   if(a==='hst'){V.tab='team';V.mode='next';V.nrv='tr';V.flt.sort='pts';scrollTo(0,0);return render()}
