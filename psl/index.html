@@ -1221,8 +1221,8 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
   const go=(a,v,lab,ic,extra='')=>`<button class="fhb" data-a="${a}" data-v="${v}"${extra}><span class="fhi">${ic}</span>${lab}</button>`;
   const card=`<section class="fh">${heroOv}
    <button class="fhid" data-a="${ready?'tab':'tr0'}" data-v="${ready?'team':'tr'}">${u&&u.fav?`<img src="${kit(u.fav)}" alt="">`:`<span class="fhe">+</span>`}<span><b>${esc(ready?u.team:'Your team')}</b><small>${esc(ready?u.name:'Pick fifteen to start')}</small></span><span class="fhar" aria-hidden="true">›</span></button>
-   ${op?`<div class="fhrule"></div><div class="fhk">Round ${n}${op&&!rClosed(n)?', live':''}</div>
-   <div class="fhs"><div><b>${avg??'–'}</b><span>Average</span></div><button data-a="tab" data-v="live" class="fhp"><b>${s?fmt(s.total):'–'}</b><span>Points ›</span></button><button data-a="hlg" data-v="gw"><b>${hi??'–'}</b><span>Highest ›</span></button></div>`:''}
+   ${ready?`<div class="fhrule"></div><div class="fhk">Round ${n}${!rOpen(n)?', starts soon':!rClosed(n)?', live':', final'}</div>
+   <div class="fhs"><div><b>${avg??0}</b><span>Average</span></div><button data-a="tab" data-v="${op?'live':'team'}" class="fhp"><b>${s?fmt(s.total):0}</b><span>Points ›</span></button><button data-a="hlg" data-v="gw"><b>${hi??0}</b><span>Highest ›</span></button></div>`:''}
    <div class="fhrule"></div>
    ${fm?`<div class="fhk">Round ${r}</div><div class="fhd">Deadline: ${esc(when(fm))}</div>`:`<div class="fhd">All ${NUMW(NR)} rounds have started</div>`}
    <div class="fhbs">${ready?go('tab','team','Pick team',I.team)+go('tab','tr','Transfers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>'):go('tab','tr','Make your team',I.team)}</div></section>`;
