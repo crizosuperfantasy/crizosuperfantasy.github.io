@@ -738,6 +738,13 @@ details>summary{list-style-position:inside}
 .mcps .bn{display:block;font:500 11px Fira;color:var(--blue)}
 .fm em.fsc{font-size:15px;white-space:nowrap}.fm em.fsc i{font-style:normal;opacity:.5;font-size:12px}
 .fm em.fsc{font-size:14px;line-height:1.15}
+.mclive{background:var(--iron);color:#fff;padding:12px 16px;font-size:15px;display:grid;gap:6px}
+.mcl1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mcl1 b{font:400 20px Garp}.mcl1 span{color:#c9d6d9}
+.mclive .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(170,255,60,.7);animation:lvp 1.6s infinite}
+@keyframes lvp{70%{box-shadow:0 0 0 9px rgba(170,255,60,0)}100%{box-shadow:0 0 0 0 rgba(170,255,60,0)}}
+@media(prefers-reduced-motion:reduce){.mclive .dot{animation:none}}
+.mcl2{display:flex;gap:18px;flex-wrap:wrap;color:#c9d6d9}.mcl2 b{color:#fff;font-weight:600}
+.mcl3{color:var(--lime);font-weight:600}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1048,7 +1055,8 @@ function parseMatch(no,j){const d=j&&j.data;if(!d)return false;const f=fx(no);co
     const reg=(k,t)=>{if(!P[k]){const pl=(d.players||{})[k]||{};const pp=pl.player||pl;P[k]={id:k,name:pp.name||k.replace(/^c__player__|__\w+$/g,'').replace(/_/g,' '),team:t,role:ROLEMAP[pp.seasonal_role||pp.role]||'BAT',em:false,os:false,price:5.5,ph:false}}return k};
     M.xi={h:xa.map(k=>reg(k,f.h)),a:xb.map(k=>reg(k,f.a))}}
   M.st=parseStats(d);
-  const inn=(d.play&&d.play.innings)||{};M.inn={};Object.entries(inn).forEach(([k,v])=>{const sd=k[0]==='a'?'h':'a';const sc=v.score||{};M.inn[sd]={r:sc.runs||0,w:v.wickets||0,ov:(v.overs||[0,0]).join('.'),bat:v.batting_order||[],bowl:v.bowling_order||[],x:(v.extra_runs&&v.extra_runs.extra)||0,done:!!v.is_completed}});
+  const inn=(d.play&&d.play.innings)||{};M.inn={};Object.entries(inn).forEach(([k,v])=>{const sd=k[0]==='a'?'h':'a';const sc=v.score||{};if(!sc.runs&&!v.wickets&&!(v.overs&&(v.overs[0]||v.overs[1])))return;M.inn[sd]={r:sc.runs||0,w:v.wickets||0,ov:(v.overs||[0,0]).join('.'),bat:v.batting_order||[],bowl:v.bowling_order||[],x:(v.extra_runs&&v.extra_runs.extra)||0,done:!!v.is_completed}});
+  const lv=d.play&&d.play.live;if(lv&&lv.batting_team&&d.status==='started'){const sc=lv.score||{};M.live={bt:lv.batting_team==='a'?'h':'a',sk:lv.striker_key,nk:lv.non_striker_key,bk:lv.bowler_key,rr:sc.run_rate||0,b:sc.balls||0,brk:lv.match_break||null}}
   MATCH[no]=M;rebuild(no);return true}
 let FEEDERR=null,POLLT=null;
 /* ---------- chance of playing: from the XIs each team has actually named ---------- */
@@ -1498,11 +1506,17 @@ function vMC(no){const f=fx(no),M=MATCH[no]||{},n=f.r[f.h],st=M.st||{};const tab
   const S0=id=>stat0(st[id]||[]);const team=sd=>{const t=f[sd];const xi=M.xi?M.xi[sd]:[];return{t,xi}};const H=team('h'),A=team('a');
   const ih=innOf(no,'h'),ia=innOf(no,'a');const ss=i=>i?`<b>${i.r}/${i.w}</b><small>${i.ov} overs</small>`:'<b class="yet">Yet to bat</b>';
   const state=done(no)?'Result':inPlay(no)?'Live':atToss(no)?'Toss done':'Upcoming';
+  const L=M.live;let tick='';if(L&&inPlay(no)){const bt=f[L.bt],cur=innOf(no,L.bt),oth=innOf(no,L.bt==='h'?'a':'h');
+    const bx=k=>{if(!k||!P[k])return'';const x=S0(k);return `<span><b>${esc(sur(P[k].name))}${k===L.sk?'*':''}</b> ${x.r} (${x.b})</span>`};
+    const bw=L.bk&&P[L.bk]?(()=>{const x=S0(L.bk);return `<span><b>${esc(sur(P[L.bk].name))}</b> ${x.w}/${x.rc} (${x.o})</span>`})():'';
+    let chase='';if(oth&&oth.done!==false&&cur&&(M.inn&&M.inn[L.bt==='h'?'a':'h']&&M.inn[L.bt==='h'?'a':'h'].done)){const need=oth.r+1-cur.r,left=120-(L.b||balls(+cur.ov)),rrr=left>0?(need*6/left).toFixed(2):'–';chase=need>0?`Need ${need} off ${left} balls, ${rrr} an over`:''}
+    tick=`<div class="mclive"><div class="mcl1"><i class="dot"></i><b>${esc(shortT(bt))} ${cur?cur.r+'/'+cur.w:''}</b><span>${cur?cur.ov+' ov':''}</span><span>RR ${(+L.rr).toFixed(2)}</span></div>
+     ${L.brk?`<div class="mcl2">${esc(String(L.brk).replace(/_/g,' '))}</div>`:`<div class="mcl2">${bx(L.sk)}${bx(L.nk)}</div><div class="mcl2">${bw}</div>`}${chase?`<div class="mcl3">${chase}</div>`:''}</div>`}
   const head=`<div class="mch" style="--c1:${T[f.h].c1||'#141E23'};--c2:${T[f.a].c1||'#141E23'}">
     <div class="mcs"><img src="${kit(f.h)}" alt=""><span class="g">${esc(shortT(f.h))}</span>${played(no)?ss(ih):''}</div>
     <div class="mcm"><span class="mcst ${state==='Live'?'lv':''}">${state}</span>${!played(no)?`<b class="mct">${esc(when(f).split(', ')[1].replace(' PKT',''))}</b>`:'<b class="mcv">v</b>'}</div>
     <div class="mcs"><img src="${kit(f.a)}" alt=""><span class="g">${esc(shortT(f.a))}</span>${played(no)?ss(ia):''}</div></div>
-   <div class="mcmeta">Round ${n}${f.r[f.a]!==n?` and ${f.r[f.a]}`:''} · Match ${no} · ${esc(when(f))}${f.city?' · '+esc(f.city):''}${M.res?`<b>${esc(M.res)}</b>`:''}</div>`;
+   ${tick}<div class="mcmeta">Round ${n}${f.r[f.a]!==n?` and ${f.r[f.a]}`:''} · Match ${no} · ${esc(when(f))}${f.city?' · '+esc(f.city):''}${M.res?`<b>${esc(M.res)}</b>`:''}</div>`;
   const back=`<button class="btn sm" data-a="mcx" style="margin-bottom:10px">‹ Fixtures</button>`;
   const play=!played(no)?`<div class="mcplay"><span>${atToss(no)?'The XIs are out.':'XIs come at the toss.'} Pick eleven from this match for the Match day games.</span><button class="btn pri sm" data-a="mopen" data-no="${no}">Play match day</button></div>`:'';
   if(!M.xi)return back+head+play+`<div class="mcsec"><p class="mute" style="text-align:center;margin:0">Nothing to show until the toss. Scores, stats and points appear here from the first ball.</p></div>`;
