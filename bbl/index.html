@@ -1361,7 +1361,7 @@ function vTr(){const building=isBuilding();const n=editR();
    ${building?`<button class="btn pri" data-a="savesq" ${squadOk(ids)?'':'disabled'}>Save squad</button>`:`<button class="btn pri" data-a="conftr" ${squadOk(ids)&&pend?'':'disabled'}>Confirm ${pend||''} transfer${pend===1?'':'s'}</button>`}</div>`}
 
 /* fixtures, round by round, like the FPL fixtures page */
-function vFix(){const n=V.fxr||ctxR()||1;const ms=GM[n],a=fx(ms[0]),z=fx(ms[ms.length-1]);
+function vFix(){const n=V.fxr||liveRs()[0]||editR()||ctxR()||1;const ms=GM[n],a=fx(ms[0]),z=fx(ms[ms.length-1]);
   const dbl=TEAMS.filter(t=>TG[t][n].length>1),bl=TEAMS.filter(t=>!TG[t][n].length);
   const days=[];ms.forEach(no=>{const f=fx(no);let d=days.find(x=>x.d===f.date);if(!d)days.push(d={d:f.date,l:[]});d.l.push(f)});
   const row=f=>{const st=done(f.no)?'done':inPlay(f.no)?'live':atToss(f.no)?'toss':'up';const tag=t=>TG[t][n].length>1?'<i class="gx2">2</i>':'';
@@ -1744,7 +1744,7 @@ function render(){lockRounds();CHM={};GM_={};
 
 /* ---------- actions ---------- */
 function act(a,el){const id=el.dataset.id;const d=V.dlg;
-  if(a==='tab'){let v=el.dataset.v,p=el.dataset.p;if(v==='fx')V.mc=null;if(v==='lg'&&p==='points'){v='live';p=null}if(v==='live'){v='team';V.mode='live'}else if(v==='tr'){v='team';V.mode='next';V.nrv='tr'}else if(v==='team'){V.mode='next';V.nrv='team'}
+  if(a==='tab'){let v=el.dataset.v,p=el.dataset.p;if(v==='fx'){V.mc=null;V.fxr=null}if(v==='lg'&&p==='points'){v='live';p=null}if(v==='live'){v='team';V.mode='live'}else if(v==='tr'){v='team';V.mode='next';V.nrv='tr'}else if(v==='team'){V.mode='next';V.nrv='team'}
     if(v==='lg'&&!p)p=V.ptab&&V.ptab!=='points'?V.ptab:'leagues';el={dataset:{v,p}};V.tab=v;V.dlg=null;V.subSel=null;if(el.dataset.p)V.ptab=el.dataset.p;if(V.tab==='match')V.mno=null;if(V.tab==='lg')V.lg=null;scrollTo(0,0);return render()}
   if(a==='close'){if(d&&(d.t==='ob'||(d.t==='tut'&&!S.tutSeen)))return;V.dlg=null;return render()}
   if(a==='how'){V.dlg={t:'how'};return render()}
