@@ -1744,7 +1744,17 @@ const NI={
 const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],['lg','Leagues',I.lg]];
 /* keep your place when the page redraws: the window, the player list and other scrolling boxes stay where they were */
 const KEEPS=['#plpanel','.sheet','.rhist','.fxgrid','.plist'];
+/* browser back and forward step through the game's own screens, instead of leaving the site */
+const NAVK=['tab','mode','nrv','ptab','lg','mc','mct','fxr','pv','dlg'];let NAVLAST=null,NAVPOP=false;
+const navSnap=()=>{const o={};NAVK.forEach(k=>o[k]=V[k]===undefined?null:V[k]);if(o.dlg)o.dlg=['mgr','p','tut','how','wallet','prof','c','result','toss','lgnew','lgjoin'].includes(o.dlg.t)?Object.fromEntries(Object.entries(o.dlg).filter(([k])=>['t','id','r','no','rr','ro'].includes(k))):null;try{return JSON.parse(JSON.stringify(o))}catch(e){return null}};
+function navSync(){if(!window.history||!history.pushState)return;const sn=navSnap();if(!sn)return;const k=JSON.stringify(sn);
+  if(NAVLAST===null){try{history.replaceState({sft:sn,y:0},'')}catch(e){}}
+  else if(k!==NAVLAST&&!NAVPOP){try{history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({sft:sn,y:0},'')}catch(e){}}
+  NAVLAST=k}
+window.addEventListener('popstate',e=>{const st=e.state&&e.state.sft;if(!st)return;NAVPOP=true;
+  NAVK.forEach(k=>{V[k]=st[k]});V.toast=null;try{render()}finally{NAVPOP=false}const y=e.state.y||0;requestAnimationFrame(()=>scrollTo(0,y))});
 function render(){lockRounds();CHM={};GM_={};
+  navSync();
   const sameView=render._v===V.tab+'|'+V.mode+'|'+V.nrv,wy=scrollY;
   const kept=sameView?KEEPS.flatMap(sel=>[...document.querySelectorAll(sel)].map((e,i)=>[sel,i,e.scrollTop,e.scrollLeft])):[];
   render._v=V.tab+'|'+V.mode+'|'+V.nrv;
