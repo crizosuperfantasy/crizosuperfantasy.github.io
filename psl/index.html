@@ -861,6 +861,33 @@ details>summary{list-style-position:inside}
 .mcf{display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:14px;color:#c9d6d9}
 .mcf b{color:var(--lime);font:700 15px Fira}
 .mcard .tag.open{background:rgba(20,30,35,.7);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(170,255,60,.45)}
+/* next match day game, Haroon's card */
+.nmd{position:relative;margin-top:16px;border-radius:24px;overflow:hidden;color:#fff;padding:16px 16px 16px;text-align:center;isolation:isolate;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),transparent 45%,transparent 55%,color-mix(in srgb,var(--c2) 55%,transparent)),url(art/stadium.webp) center/cover,#141E23;box-shadow:0 10px 30px rgba(20,30,35,.18)}
+.nmd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--c1) 0 50%,var(--c2) 50% 100%)}
+.nmh{display:flex;justify-content:space-between;align-items:center;font:600 15px Fira;color:#c9d6d9}
+.nmh .tag.open{background:rgba(20,30,35,.6);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(170,255,60,.45)}
+.nmt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:14px 0 6px}
+.nmt img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));display:block;margin:0 auto 6px}
+.nmt b{font:400 20px Garp}.nmt em{font:400 30px Garp;font-style:normal;color:var(--lime)}
+.nmw{font:500 15px Fira;color:#dfe9eb;margin:0 0 12px}
+.nmc{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.nmc span{min-width:64px;border:1.5px solid rgba(232,255,246,.35);background:rgba(20,30,35,.55);border-radius:12px;padding:8px 6px}
+.nmc b{display:block;font:400 26px/1 Garp;color:#fff}.nmc small{font:600 12px Fira;color:#c9d6d9}
+.nmb{width:100%;min-height:52px;font-size:18px!important;font-weight:700!important}
+/* top players list */
+.htr{display:grid;grid-template-columns:22px 44px 1fr auto;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 0;text-align:left;color:var(--iron)}
+.htr+.htr{border-top:1px solid #E6ECE9}
+.htk{font:400 18px Garp;color:var(--mute);text-align:center}
+.hta{width:44px;height:44px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#E8FFF6,#cfe9df);display:block}
+.hta img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;display:block}.hta img.k{object-fit:contain;padding:6px}
+.htn{min-width:0}.htn b{display:block;font:700 16px Fira;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htn small{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}.htn small img{width:16px;height:16px;object-fit:contain}
+.htv{font:400 22px Garp;text-align:right}.htv small{font:600 12px Fira;color:var(--mute);margin-left:2px}
+.htm{margin:10px auto 0;display:flex}
+/* FPL-style cricket ground behind every team view */
+.th-pl .pitch{background:#1F8A4C url(art/pitch.webp) center 0/cover no-repeat;border-radius:24px}
+.th-pl .pitch .ov{display:none}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1390,13 +1417,24 @@ function vHome(){
   <div class="sec grid2"><div><div class="sech"><h2>Leaderboard</h2></div>${miniBoard()}</div><div><div class="sech"><h2>Top players</h2><span class="mute">Season points</span></div>${topPlayers()}</div></div>`}
 /* Mock PSL home: one card for your team and round, quick links, then your leagues, like the FPL app */
 /* this round's matches on Home, like the Premier League's matchweek list */
-/* a banner of real player cut-outs over the season art: this round's top scorers, or the most picked before a ball is bowled */
-function homeStars(){const n=shownR();const withPh=Object.values(P).filter(p=>p.ph);let list,title,lab;
-  const opened=n&&rOpen(n)&&teamsPlayed(n)>0;
-  if(opened){list=withPh.map(p=>({p,v:rPts(n,p.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);title='Top scorers';lab=`Round ${n}${rClosed(n)?'':', so far'}`}
-  if(!list||list.length<3){list=withPh.map(p=>({p,v:selPct(p.id)})).sort((a,b)=>b.v-a.v||b.p.price-a.p.price).slice(0,3);title='Most picked';lab='Across all teams';opened&&(list=list)}
-  const pts=title==='Top scorers';
-  return `<section class="pbn" aria-label="${title}"><div class="pbh"><small>${esc(lab)}</small><h2>${title}</h2></div><div class="pbr">${list.map((x,i)=>`<button class="pbp" data-a="pcard" data-id="${x.p.id}"><span class="pbf"><img src="${photo(x.p)}" alt="" loading="lazy"></span><span class="pbt"><i>${i+1}</i><b>${esc(sur(x.p.name))}</b><em>${pts?fmt(x.v)+' pts':fmt(x.v)+'%'}</em></span></button>`).join('')}</div></section>`}
+/* Home banner 2: the next match day game, Haroon's "next match" card with a live countdown */
+const cdParts=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return d>0?[[d,'Days'],[h,'Hrs'],[m,'Min']]:[[h,'Hrs'],[m,'Min'],[sec,'Sec']]};
+function nextMd(){const f=FX.find(x=>!played(x.no));if(!f)return'';const st=atToss(f.no)?'toss':'open';const w=when(f).split(', ');const lockAt=fx(f.no).st-30*60e3;const ms=lockAt-Date.now();
+  const mt=S.mt[f.no],ent=CFEE.filter(fee=>S.mcont[f.no+'-'+fee]).length;
+  return `<section class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmh"><span>Match day game</span><span class="tag ${st}">${st==='toss'?'XIs are in':'Contest open'}</span></div>
+   <div class="nmt"><div><img src="${kit(f.h)}" alt=""><b>${esc(shortT(f.h))}</b></div><em>VS</em><div><img src="${kit(f.a)}" alt=""><b>${esc(shortT(f.a))}</b></div></div>
+   <p class="nmw">${esc(w[0])}, ${esc((w[1]||'').replace(' PKT',''))}. Match ${f.no}</p>
+   ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw" style="margin:0 0 12px">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
+   <button class="btn pri nmb" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?(ent?`You're in ${ent} contest${ent>1?'s':''}`:'Your XI is in. Enter contests'):'Build your XI'} <span aria-hidden="true">›</span></button></section>`}
+setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(e=>{const ms=+e.dataset.cd-Date.now();e.innerHTML=cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')})},1000);
+/* top players of the round, a compact FPL-style list */
+function homeTop(){const n=shownR();const opened=n&&rOpen(n)&&teamsPlayed(n)>0;const k=V.tp10?10:5;let list,title,unit;
+  if(opened){list=Object.values(P).map(p=>({p,v:rPts(n,p.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);title=`Top players, round ${n}`;unit='pts'}
+  else{list=Object.values(P).map(p=>({p,v:selPct(p.id)})).sort((a,b)=>b.v-a.v||b.p.price-a.p.price);title='Most picked';unit='%'}
+  list=list.slice(0,k);if(!list.length)return'';
+  return `<section class="sec htop"><div class="sech"><h2>${title}</h2>${opened&&!rClosed(n)?'<span class="hftag lv">Live</span>':''}</div>
+   ${list.map((x,i)=>`<button class="htr" data-a="pcard" data-id="${x.p.id}"><span class="htk">${i+1}</span><span class="hta">${photo(x.p)?`<img src="${photo(x.p)}" alt="">`:`<img class="k" src="${kit(x.p.team)}" alt="">`}</span><span class="htn"><b>${esc(x.p.name)}</b><small><img src="${kit(x.p.team)}" alt="">${esc(shortT(x.p.team))}, ${({WK:'keeper',BAT:'batter',AR:'all-rounder',BOWL:'bowler'})[x.p.role]}</small></span><span class="htv">${fmt(x.v)}<small>${unit}</small></span></button>`).join('')}
+   <button class="pill htm" data-a="tp10">${V.tp10?'Show top 5':'Show top 10'}</button></section>`}
 function homeFx(){const n=liveRs()[0]||editR()||NR;const ms=(GM[n]||[]);if(!ms.length)return'';
   const row=no=>{const f=fx(no);const pl=played(no),lv=inPlay(no);const ih=pl?innOf(no,'h'):null,ia=pl?innOf(no,'a'):null;const w=when(f).split(', ');
     const sc=x=>pl?`<em>${x?x.r+'/'+x.w:'Yet to bat'}</em>`:'';
@@ -1423,7 +1461,7 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
     lg=`<section class="fhlg"><h2>Leagues</h2><div class="fhbs2"><button data-a="hlgj">+ Join a league</button><button data-a="hlgn">Create a league</button></div>
      <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`${D.theme==='pl'?'<img class="empt" src="art/empty-leagues.webp" alt="">':''}<p class="mute">None yet. Make one and send the code to your friends.</p>`}
      <h3>General leagues</h3>${L.filter(l=>!l.priv).map(row).join('')}</section>`}
-  return `${card}${D.theme==='pl'?homeStars()+homeFx():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
+  return `${card}${D.theme==='pl'?nextMd()+homeFx()+homeTop():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
 function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. Each scores his team\'s match for this round.'],100:['Top five','Pick five players. Their round points add up.'],200:['Your eleven','Your round eleven and captain go in. The biggest prize pool.']};
   const T3m={50:['Top three','Pick the three players you think score most.'],100:['Top five','Pick five. Their points add up.'],200:['Your match XI','Your match eleven and captain enter the top game.']};
   return `<div class="cgrid">${CFEE.map(fee=>{const isR=kind==='r';const c=isR?rContest(ref,fee):mContest(ref,fee);const t=(isR?T3:T3m)[fee];
@@ -1978,6 +2016,7 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='mct'){V.mct=el.dataset.v;return render()}
   if(a==='mgr'){V.dlg={t:'mgr',id:el.dataset.v,r:+el.dataset.r||null};return render()}
   if(a==='mgp'){V.dlg={t:'p',id:el.dataset.id,rr:V.dlg&&V.dlg.r||shownR(),ro:true};return render()}
+  if(a==='tp10'){V.tp10=!V.tp10;return render()}
   if(a==='hlg'){V.tab='lg';V.ptab='leagues';V.lg=el.dataset.v||null;scrollTo(0,0);return render()}
   if(a==='hlgj'||a==='hlgn'){V.tab='lg';V.ptab='leagues';V.lg=null;V.dlg={t:a==='hlgj'?'lgjoin':'lgnew'};return render()}
   if(a==='hst'){V.tab='team';V.mode='next';V.nrv='tr';V.flt.sort='pts';scrollTo(0,0);return render()}
