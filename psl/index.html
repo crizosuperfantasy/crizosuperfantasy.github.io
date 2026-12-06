@@ -904,11 +904,11 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .sbs{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #E6ECE9}
 .sbs>small{font:600 13px Fira;color:var(--mute);min-width:72px}
 .sbp{display:flex;align-items:center;gap:10px;min-width:0}.sbp b{display:block;font:700 15px Fira}.sbp small{color:var(--mute);font-size:13px}
-.chc{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;border:0;background:#F4F7F6;border-radius:16px;padding:14px;margin-top:8px;text-align:left;color:var(--iron)}
-.chc:disabled{opacity:1;cursor:default}
-.chi{width:44px;height:44px;border-radius:12px;background:var(--iron);display:grid;place-items:center;font-size:22px}
-.chn b{display:block;font:700 16px Fira}.chn small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
-.chx{font:400 20px Garp}.chx small{font:600 11px Fira;color:var(--mute);margin-left:2px}
+.chl{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;border:0;background:#F4F7F6;border-radius:16px;padding:14px;margin-top:8px;text-align:left;color:var(--iron)}
+.chl:disabled{opacity:1;cursor:default}
+.chli{width:44px;height:44px;border-radius:12px;background:var(--iron);display:grid;place-items:center;font-size:22px}
+.chln b{display:block;font:700 16px Fira}.chln small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.chlx{font:400 20px Garp}.chlx small{font:600 11px Fira;color:var(--mute);margin-left:2px}
 .tvbar{display:flex;gap:6px;margin:10px 0}.tvbar i{flex:1;height:6px;border-radius:999px;background:#E6ECE9}.tvbar i.on{background:var(--iron)}.tvbar i.ok{background:var(--teal)}.tvbar i.no{background:var(--or)}
 .tvqq{font:700 20px/1.3 Fira!important;text-transform:none;margin:8px 0 14px}
 .tvo{display:grid;gap:10px}.tvo button{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:16px;text-align:left}
@@ -947,6 +947,21 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .nmt b{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font:800 19px Garp}
 .nmt b .nmk{width:24px!important;height:24px!important;margin:0!important;filter:none!important}
 .nmt em{align-self:center}
+/* match day banner, v2: words on top, players standing on the bottom edge, button below */
+.nmd{padding:0;text-align:center}
+.nmart{position:relative;padding:16px 16px 0}
+.nmt2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0 4px}
+.nmt2 b{display:flex;align-items:center;gap:8px;font:800 21px/1.1 Garp;min-width:0}.nmt2 b:first-child{justify-content:flex-end}
+.nmt2 img{width:28px;height:28px;object-fit:contain;flex:none}
+.nmt2 em{font:800 24px Garp;font-style:normal;color:var(--lime)}
+.nml{margin:0 0 4px!important;color:#c9d6d9!important}
+.nmd .nmc{margin-bottom:2px}
+.nmpl{display:flex;justify-content:space-between;align-items:flex-end;margin:6px -16px 0;height:150px;padding:0 6%}
+.nmpl .nmf{position:relative;display:block;overflow:hidden;width:min(42%,190px);height:100%;border:0;margin:0}
+.nmpl .nmf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.nmfoot{position:relative;background:#141E23;padding:14px 16px 16px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--c1) 0 50%,var(--c2) 50% 100%) 1}
+.nmd::after{display:none}
+.hfr{grid-template-columns:1fr 30px 84px 30px 1fr}.hfm small{white-space:nowrap}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1481,11 +1496,13 @@ function vHome(){
 const cdParts=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return d>0?[[d,'Days'],[h,'Hrs'],[m,'Min']]:[[h,'Hrs'],[m,'Min'],[sec,'Sec']]};
 function nextMd(){const f=FX.find(x=>!played(x.no));if(!f)return'';const st=atToss(f.no)?'toss':'open';const w=when(f).split(', ');const lockAt=fx(f.no).st-30*60e3;const ms=lockAt-Date.now();
   const mt=S.mt[f.no],ent=CFEE.filter(fee=>S.mcont[f.no+'-'+fee]).length;
-  return `<section class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmh"><span>Match day game</span><span class="tag ${st}">${st==='toss'?'XIs are in':HMD?'Open':'Contest open'}</span></div>
-   <div class="nmt">${[f.h,f.a].map((t,k)=>{const sp=starOf(t,f.no);return `${k?'<em>VS</em>':''}<div>${sp&&photo(sp)?`<span class="nmf"><img src="${photo(sp)}" alt="${esc(sp.name)}"></span>`:`<img src="${kit(t)}" alt="">`}<b><img class="nmk" src="${kit(t)}" alt="">${esc(shortT(t))}</b></div>`}).join('')}</div>
+  const sp=[f.h,f.a].map(t=>starOf(t,f.no));
+  return `<section class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmart"><div class="nmh"><span>Match day game</span><span class="tag ${st}">${st==='toss'?'XIs are in':HMD?'Open':'Contest open'}</span></div>
+   <div class="nmt2"><b><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</b><em>VS</em><b>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></b></div>
    <p class="nmw">${esc(w[0])}, ${esc((w[1]||'').replace(' PKT',''))}. Match ${f.no}</p>
-   ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw" style="margin:0 0 12px">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
-   <button class="btn pri nmb" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?(HMD?'Your XI is in. Play the challenges':ent?`You're in ${ent} contest${ent>1?'s':''}`:'Your XI is in. Enter contests'):'Build your XI'} <span aria-hidden="true">›</span></button></section>`}
+   ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw nml">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
+   <div class="nmpl">${sp.map((p,k)=>p&&photo(p)?`<span class="nmf ${k?'r':'l'}"><img src="${photo(p)}" alt="${esc(p.name)}"></span>`:`<span class="nmf ${k?'r':'l'}"></span>`).join('')}</div></div>
+   <div class="nmfoot"><button class="btn pri nmb" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?(HMD?'Your XI is in. Play the challenges':ent?`You're in ${ent} contest${ent>1?'s':''}`:'Your XI is in. Enter contests'):'Build your XI'} <span aria-hidden="true">›</span></button></div></section>`}
 setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(e=>{const ms=+e.dataset.cd-Date.now();e.innerHTML=cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')})},1000);
 /* top players of the round, a compact FPL-style list */
 function homeTop(){const n=shownR();const opened=n&&rOpen(n)&&teamsPlayed(n)>0;const k=V.tp10?10:5;let list,title,unit;
@@ -1676,7 +1693,7 @@ function mdHub(){const x=xpTotal(),L=lvl(x);const day=dayKey();const tv=(S.triv|
    <div class="bdg">${badges().map(([t,d,on])=>`<span class="${on?'on':''}" title="${esc(d)}"><i>${on?'★':'☆'}</i>${esc(t)}</span>`).join('')}</div></section></div>`}
 function mdExtras(no,mt,done){const subs=mt.subs||[null,null];const c=chOf(no);const lockd=done||inPlay(no);const ln=done?mtLine(no,mt):null;
   const slot=i=>{const id=subs[i];const on=ln&&ln.find(l=>l.id===id&&l.for);return `<div class="sbs"><small>Slot ${i+1}${(mt.subPaid||[])[i]?'':`, Rs ${SUBFEE[i]}`}</small>${id?`<span class="sbp"><span class="hta">${photo(P[id])?`<img src="${photo(P[id])}" alt="">`:`<img class="k" src="${kit(P[id].team)}" alt="">`}</span><span><b>${esc(P[id].name)}</b><small>${on?`Came on for ${esc(sur(P[on.for].name))}`:`${esc(shortT(P[id].team))}, ${RN[P[id].role][1].toLowerCase()}`}</small></span></span>`:'<span class="mute">Empty</span>'}${lockd||!mt.ids.length?'':`<button class="btn sm" data-a="msub" data-v="${i}">${id?'Change':'Choose'}</button>`}</div>`};
-  const card=k=>{const C=CHAL[k],pk=c[k]||[],xp=chXP(no,k);return `<button class="chc" data-a="chopen" data-v="${k}" ${lockd?'disabled':''}><span class="chi">${{bat:'🏏',bowl:'🎯',ct:'🧤'}[k]}</span><span class="chn"><b>${C.t}</b><small>${pk.length?pk.map(id=>esc(sur(P[id].name))).join(', '):C.d}</small></span><span class="chx">${xp!=null?`${fmt(xp)}<small>XP</small>`:pk.length?`${pk.length}/${C.n}`:'›'}</span></button>`};
+  const card=k=>{const C=CHAL[k],pk=c[k]||[],xp=chXP(no,k);return `<button class="chl" data-a="chopen" data-v="${k}" ${lockd?'disabled':''}><span class="chli">${{bat:'🏏',bowl:'🎯',ct:'🧤'}[k]}</span><span class="chln"><b>${C.t}</b><small>${pk.length?pk.map(id=>esc(sur(P[id].name))).join(', '):C.d}</small></span><span class="chlx">${xp!=null?`${fmt(xp)}<small>XP</small>`:pk.length?`${pk.length}/${C.n}`:'›'}</span></button>`};
   return `<div class="sec"><div class="sech"><h2 style="font-size:20px">Super subs</h2><span class="mute">Up to two</span></div><p class="mute" style="margin:-4px 2px 10px">Nominate players outside your eleven. If one of your eleven isn't in the XI at the toss, a super sub comes on in his place and scores for you.</p>${slot(0)}${slot(1)}</div>
   <div class="sec"><div class="sech"><h2 style="font-size:20px">Challenges</h2><span class="mute">Earn XP</span></div>${Object.keys(CHAL).map(card).join('')}</div>`}
 function vMatch(){const no=V.mno;if(!no){
