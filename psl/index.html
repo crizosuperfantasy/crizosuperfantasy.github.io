@@ -941,6 +941,12 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .th-pl .fxr .fm{background:#fff;border:1px solid #E6ECE9;border-radius:12px;font:700 15px Fira}
 .th-pl .pitch{background:#2E7D52 url(art/pitch.webp) center/cover no-repeat;border-radius:24px;box-shadow:0 1px 2px rgba(20,30,35,.04),0 6px 20px rgba(20,30,35,.08)}
 .th-pl .pitch::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--psl);opacity:.85;z-index:2}
+.nmt{align-items:end}
+.nmf{position:relative;display:block;overflow:hidden;width:min(150px,100%);height:128px;margin:0 auto;border-bottom:3px solid rgba(255,255,255,.25)}
+.nmf img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 8%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));margin:0!important}
+.nmt b{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font:800 19px Garp}
+.nmt b .nmk{width:24px!important;height:24px!important;margin:0!important;filter:none!important}
+.nmt em{align-self:center}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1427,7 +1433,7 @@ const lockIn=f=>{const ms=fx(f.no).st-30*60e3-Date.now();if(ms<=0)return'Locks a
 /* match day banner: the floodlit ground tinted in both teams' colours, with each side's star player in his corner */
 const starOf=(t,no)=>{const xi=atToss(no)?xiOf(no):null;return Object.values(P).filter(p=>p.team===t&&p.ph&&(!xi||xi.has(p.id))).sort((a,b)=>b.price-a.price||a.name.localeCompare(b.name))[0]};
 function mbArt(f,st){const sh=starOf(f.h,f.no),sa=starOf(f.a,f.no),w=when(f).split(', ');
-  const fig=(p,side)=>p?`<span class="mbp ${side}"><span class="mbf"><img src="${photo(p)}" alt=""></span><small>${esc(sur(p.name))}</small></span>`:'';
+  const fig=(p,side)=>p?`<span class="mbp ${side}"><span class="mbf"><img src="${photo(p)}" alt=""></span></span>`:'';
   return `<div class="mb" style="--c1:${T[f.h].c1||'#141E23'};--c2:${T[f.a].c1||'#141E23'}">${fig(sh,'l')}${fig(sa,'r')}
    <div class="mbc"><b class="mbtime">${esc((w[1]||'').replace(' PKT',''))}</b><small>${esc(w[0]||'')}</small></div></div>
    <div class="mbn"><span><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</span><em>v</em><span>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></span></div>`}
@@ -1476,7 +1482,7 @@ const cdParts=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(m
 function nextMd(){const f=FX.find(x=>!played(x.no));if(!f)return'';const st=atToss(f.no)?'toss':'open';const w=when(f).split(', ');const lockAt=fx(f.no).st-30*60e3;const ms=lockAt-Date.now();
   const mt=S.mt[f.no],ent=CFEE.filter(fee=>S.mcont[f.no+'-'+fee]).length;
   return `<section class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmh"><span>Match day game</span><span class="tag ${st}">${st==='toss'?'XIs are in':HMD?'Open':'Contest open'}</span></div>
-   <div class="nmt"><div><img src="${kit(f.h)}" alt=""><b>${esc(shortT(f.h))}</b></div><em>VS</em><div><img src="${kit(f.a)}" alt=""><b>${esc(shortT(f.a))}</b></div></div>
+   <div class="nmt">${[f.h,f.a].map((t,k)=>{const sp=starOf(t,f.no);return `${k?'<em>VS</em>':''}<div>${sp&&photo(sp)?`<span class="nmf"><img src="${photo(sp)}" alt="${esc(sp.name)}"></span>`:`<img src="${kit(t)}" alt="">`}<b><img class="nmk" src="${kit(t)}" alt="">${esc(shortT(t))}</b></div>`}).join('')}</div>
    <p class="nmw">${esc(w[0])}, ${esc((w[1]||'').replace(' PKT',''))}. Match ${f.no}</p>
    ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw" style="margin:0 0 12px">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
    <button class="btn pri nmb" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?(HMD?'Your XI is in. Play the challenges':ent?`You're in ${ent} contest${ent>1?'s':''}`:'Your XI is in. Enter contests'):'Build your XI'} <span aria-hidden="true">›</span></button></section>`}
