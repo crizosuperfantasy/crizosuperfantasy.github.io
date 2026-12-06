@@ -1031,6 +1031,31 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .qao button.on{border-color:var(--iron);background:var(--mint)}.qao button.ok{border-color:#0a8a5f;background:#e3f7ee}.qao button.no{border-color:var(--or);background:#fff1ec}
 .frl{margin:8px 0 0!important;font-size:13px!important;color:var(--lime)!important;text-align:center}
 @media(min-width:760px){.nmpl{justify-content:center;gap:min(22%,240px)}}
+/* action shots are a touch bigger than headshots so the bat and arms have room */
+.mbp.act .mbf{height:124px;aspect-ratio:1.25/1}
+.nmpl .nmf.act{aspect-ratio:1.25/1;height:168px}
+/* stats centre */
+.sttrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:2px 18px 6px;-webkit-overflow-scrolling:touch}
+.sttrack::-webkit-scrollbar{display:none}
+.stc{flex:0 0 min(310px,84%);scroll-snap-align:start;background:#F4F7F6;border-radius:18px;padding:14px 14px 8px}
+.stch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.stch h3{font:800 18px Fira!important;margin:0}.stch .pill{padding:7px 12px;font-size:13px;background:#fff}
+.str{display:grid;grid-template-columns:20px 38px 1fr auto;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 0;text-align:left;color:var(--iron)}
+.str+.str{border-top:1px solid #E3E9E6}
+.str .hta{width:38px;height:38px}
+.str .htn b{font-size:15px}
+.str .htv{font-size:19px}
+.str.big{grid-template-columns:26px 46px 1fr auto;padding:11px 0}.str.big .hta{width:46px;height:46px}.str.big .htn b{font-size:16px}.str.big .htv{font-size:22px}
+.stx{padding:20px 0;text-align:center}
+.stchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}.stchips::-webkit-scrollbar{display:none}
+.stchips button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:600 14px Fira;color:var(--iron)}
+.stchips button.on{background:var(--iron);border-color:var(--iron);color:#fff}
+.stchips.sm button{padding:6px 12px;font-size:13px}
+.stl .str+.str{border-top:1px solid #E6ECE9}
+.th-pl .dock{grid-template-columns:repeat(6,1fr)}
+.th-pl .dock .nl{font-size:10.5px}
+.str.big .htn small{display:block;line-height:1.35;margin-top:2px}.str.big .htn small img{display:inline-block;vertical-align:-3px;margin-right:4px}
+.th-pl .dnav button{white-space:nowrap;padding-left:10px;padding-right:10px}.th-pl .dnav{gap:2px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1516,8 +1541,10 @@ function miniBoard(){const k=V.hlb||'league';const lastM=FX.filter(f=>played(f.n
 const lockIn=f=>{const ms=fx(f.no).st-30*60e3-Date.now();if(ms<=0)return'Locks at the toss';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?`Locks in ${Math.floor(h/24)}d ${h%24}h`:h?`Locks in ${h}h ${m}m`:`Locks in ${m}m`};
 /* match day banner: the floodlit ground tinted in both teams' colours, with each side's star player in his corner */
 const starOf=(t,no)=>{const xi=atToss(no)?xiOf(no):null;return Object.values(P).filter(p=>p.team===t&&p.ph&&(!xi||xi.has(p.id))).sort((a,b)=>b.price-a.price||a.name.localeCompare(b.name))[0]};
+/* action shots made with Creative Claw, used in match banners where a player has one; others keep their headshot */
+const ACT=new Set(D.act||[]);const slugP=p=>p.name.toLowerCase().replace(/ /g,'-');const actPhoto=p=>p&&ACT.has(slugP(p))?`img/act/${slugP(p)}.webp`:null;
 function mbArt(f,st){const sh=starOf(f.h,f.no),sa=starOf(f.a,f.no),w=when(f).split(', ');
-  const fig=(p,side)=>p?`<span class="mbp ${side}"><span class="mbf"><img src="${photo(p)}" alt=""></span></span>`:'';
+  const fig=(p,side)=>p?`<span class="mbp ${side}${actPhoto(p)?' act':''}"><span class="mbf"><img src="${actPhoto(p)||photo(p)}" alt=""></span></span>`:'';
   return `<div class="mb" style="--c1:${T[f.h].c1||'#141E23'};--c2:${T[f.a].c1||'#141E23'}">${fig(sh,'l')}${fig(sa,'r')}
 </div>
    <div class="mbn"><span><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</span><em><b>${esc((w[1]||'').replace(' PKT',''))}</b>${esc(w[0]||'')}</em><span>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></span></div>`}
@@ -1570,7 +1597,7 @@ function nextMd(){const f=FX.find(x=>!played(x.no));if(!f)return'';const st=atTo
    <div class="nmt2"><b><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</b><em>VS</em><b>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></b></div>
    <p class="nmw">${esc(w[0])}, ${esc((w[1]||'').replace(' PKT',''))}. Match ${f.no}</p>
    ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw nml">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
-   <div class="nmpl">${sp.map((p,k)=>p&&photo(p)?`<span class="nmf ${k?'r':'l'}"><img src="${photo(p)}" alt="${esc(p.name)}"></span>`:`<span class="nmf ${k?'r':'l'}"></span>`).join('')}</div></div>
+   <div class="nmpl">${sp.map((p,k)=>p&&photo(p)?`<span class="nmf ${k?'r':'l'}${actPhoto(p)?' act':''}"><img src="${actPhoto(p)||photo(p)}" alt="${esc(p.name)}"></span>`:`<span class="nmf ${k?'r':'l'}"></span>`).join('')}</div></div>
    <div class="nmfoot"><button class="btn pri nmb" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?(HMD?'Your XI is in. Play the challenges':ent?`You're in ${ent} contest${ent>1?'s':''}`:'Your XI is in. Enter contests'):'Build your XI'} <span aria-hidden="true">›</span></button></div></section>`}
 setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(e=>{const ms=+e.dataset.cd-Date.now();e.innerHTML=cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')})},1000);
 /* top players of the round, a compact FPL-style list */
@@ -1614,6 +1641,32 @@ function freeBox(){const set=p6Set();const day=dayKey();const qa=(S.qa||{})[day]
     <button class="btn pri" data-a="p6open">${doneN?`${p6Right(set)} of ${doneN} right. See picks`:n?`${n} of 6 picked. Change picks`:'Start predicting'}</button>${!n&&(S.p6old||[]).length?`<p class="frl">Your last six: ${p6Right(S.p6old[S.p6old.length-1])} right, ${p6Right(S.p6old[S.p6old.length-1])*25} XP</p>`:''}</div></article>
    <article class="frc"><div class="frv qav">${ps.map((p,i)=>`<span><i>${'ABCD'[i]}</i><span class="qaf"><img src="${photo(p)}" alt="" loading="lazy"></span></span>`).join('')}</div><div class="frb"><small>Free contest, 4 questions</small><h3>Quiz Arena</h3><p>Know the kits? Match each shirt to the right player. A new set every day.</p>
     <button class="btn pri" data-a="qaopen">${qa?`Done today, ${qa.ok} of 4`:'Play quiz'}</button></div></article></div></section>`}
+/* ---------- stats centre: season and round leaders, on Home as a carousel and in its own tab ---------- */
+const STC=[['picked','Most picked','%'],['pts','Top points','pts'],['runs','Most runs','runs'],['wkts','Most wickets','wkts'],['sixes','Most sixes','sixes'],['field','Most catches and run outs','dismissals'],['econ','Best economy','an over'],['sr','Best strike rate','SR']];
+function statRows(k,rn){const key='st|'+k+'|'+(rn||'');if(GM_[key])return GM_[key];
+  const games=gamesAll().filter(g=>!rn||(g.no&&(GM[rn]||[]).includes(g.no)));const agg={};
+  games.forEach(g=>g.xi.forEach(id=>{if(!P[id])return;const a=agg[id]||(agg[id]={id,pts:0,r:0,b:0,w:0,bl:0,rc:0,fd:0,s6:0,ap:0});a.ap++;a.pts+=g.pts(id)||0;const st=g.st(id);if(st){a.r+=st.r;a.b+=st.b;a.w+=st.w;a.bl+=balls(st.o);a.rc+=st.rc;a.fd+=st.ct+st.st+st.ro;a.s6+=st.s6||0}}));
+  const L=Object.values(agg);let out;
+  if(k==='picked')out=Object.values(P).map(p=>({id:p.id,v:selPct(p.id),sub:m(p.price)})).sort((a,b)=>b.v-a.v||P[b.id].price-P[a.id].price);
+  else if(k==='pts')out=L.map(a=>({id:a.id,v:a.pts,sub:`${a.ap} match${a.ap===1?'':'es'}`})).sort((a,b)=>b.v-a.v);
+  else if(k==='runs')out=L.filter(a=>a.r).map(a=>({id:a.id,v:a.r,sub:`${a.b} balls`})).sort((a,b)=>b.v-a.v||a.b-b.b);
+  else if(k==='wkts')out=L.filter(a=>a.w).map(a=>({id:a.id,v:a.w,sub:`${a.rc} runs, ${Math.floor(a.bl/6)}.${a.bl%6} overs`})).sort((a,b)=>b.v-a.v||a.rc-b.rc);
+  else if(k==='sixes')out=L.filter(a=>a.s6).map(a=>({id:a.id,v:a.s6,sub:`${a.r} runs`})).sort((a,b)=>b.v-a.v);
+  else if(k==='field')out=L.filter(a=>a.fd).map(a=>({id:a.id,v:a.fd,sub:`${a.ap} match${a.ap===1?'':'es'}`})).sort((a,b)=>b.v-a.v);
+  else if(k==='econ'){const mn=rn?12:18;out=L.filter(a=>a.bl>=mn).map(a=>({id:a.id,v:Math.round(a.rc/(a.bl/6)*100)/100,sub:`${Math.floor(a.bl/6)}.${a.bl%6} overs`})).sort((a,b)=>a.v-b.v)}
+  else if(k==='sr'){const mn=rn?10:30;out=L.filter(a=>a.b>=mn).map(a=>({id:a.id,v:Math.round(a.r/a.b*1000)/10,sub:`${a.r} off ${a.b}`})).sort((a,b)=>b.v-a.v)}
+  return GM_[key]=out||[]}
+const statAv=p=>photo(p)?`<img src="${photo(p)}" alt="">`:`<img class="k" src="${kit(p.team)}" alt="">`;
+function homeStats(){const cards=STC.slice(0,4).map(([k,t,u])=>{const rows=statRows(k).slice(0,5);
+   return `<article class="stc"><div class="stch"><h3>${t}</h3><button class="pill" data-a="sttab" data-v="${k}">See all <span aria-hidden="true">›</span></button></div>
+    ${rows.length?rows.map((x,i)=>{const p=P[x.id];return `<button class="str" data-a="pcard" data-id="${p.id}"><span class="htk">${i+1}</span><span class="hta">${statAv(p)}</span><span class="htn"><b>${esc(p.name)}</b><small><img src="${kit(p.team)}" alt="">${esc(shortT(p.team))}</small></span><span class="htv">${fmt(x.v)}<small>${u==='%'?'%':''}</small></span></button>`}).join(''):`<p class="mute stx">Starts after match 1.</p>`}</article>`}).join('');
+  return `<section class="sec sth"><div class="sech"><h2>Stats centre</h2><button class="pill" data-a="tab" data-v="stats">All stats <span aria-hidden="true">›</span></button></div><div class="sttrack">${cards}</div></section>`}
+function vStats(){const k=V.stc||'picked';const rn=V.str||null;const [,t,u]=STC.find(x=>x[0]===k)||STC[0];const rows=statRows(k,rn).slice(0,30);const opened=RNDS.filter(n=>teamsPlayed(n)>0);
+  return `<div class="sech"><h2>Stats centre</h2><span class="mute">${rn?`Round ${rn}`:'Whole season'}</span></div>
+   <div class="stchips">${STC.map(([kk,tt])=>`<button class="${kk===k?'on':''}" data-a="stc" data-v="${kk}">${tt}</button>`).join('')}</div>
+   ${k==='picked'?'':`<div class="stchips sm"><button class="${!rn?'on':''}" data-a="strn" data-v="">Season</button>${opened.map(n=>`<button class="${rn===n?'on':''}" data-a="strn" data-v="${n}">Round ${n}</button>`).join('')}</div>`}
+   <section class="sec"><div class="sech"><h2 style="font-size:22px">${t}</h2>${k==='econ'?`<span class="mute">At least ${rn?2:3} overs</span>`:k==='sr'?`<span class="mute">At least ${rn?10:30} balls</span>`:''}</div>
+   ${rows.length?`<div class="stl">${rows.map((x,i)=>{const p=P[x.id];return `<button class="str big" data-a="pcard" data-id="${p.id}"><span class="htk">${i+1}</span><span class="hta">${statAv(p)}</span><span class="htn"><b>${esc(p.name)}</b><small><img src="${kit(p.team)}" alt="">${esc(shortT(p.team))}, ${({WK:'keeper',BAT:'batter',AR:'all-rounder',BOWL:'bowler'})[p.role]}. ${esc(x.sub)}</small></span><span class="htv">${k==='econ'?x.v.toFixed(2):k==='sr'?x.v.toFixed(1):fmt(x.v)}<small>${u==='%'?'%':u==='pts'?'pts':''}</small></span></button>`}).join('')}</div>`:`<p class="mute">Nothing yet. These fill in from match 1.</p>`}</section>`}
 function homeFx(){const n=liveRs()[0]||editR()||NR;const ms=(GM[n]||[]);if(!ms.length)return'';
   const row=no=>{const f=fx(no);const pl=played(no),lv=inPlay(no);const ih=pl?innOf(no,'h'):null,ia=pl?innOf(no,'a'):null;const w=when(f).split(', ');
     const sc=x=>pl?`<em>${x?x.r+'/'+x.w:'Yet to bat'}</em>`:'';
@@ -1640,7 +1693,7 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
     lg=`<section class="fhlg"><h2>Leagues</h2><div class="fhbs2"><button data-a="hlgj">+ Join a league</button><button data-a="hlgn">Create a league</button></div>
      <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`${D.theme==='pl'?'<img class="empt" src="art/empty-leagues.webp" alt="">':''}<p class="mute">None yet. Make one and send the code to your friends.</p>`}
      <h3>General leagues</h3>${L.filter(l=>!l.priv).map(row).join('')}</section>`}
-  return `${D.theme==='pl'&&!ready?seasonBanner():card}${D.theme==='pl'?nextMd()+freeBox()+homeFx()+homeTop():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
+  return `${D.theme==='pl'&&!ready?seasonBanner():card}${D.theme==='pl'?nextMd()+freeBox()+homeFx()+homeStats():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
 function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. Each scores his team\'s match for this round.'],100:['Top five','Pick five players. Their round points add up.'],200:['Your eleven','Your round eleven and captain go in. The biggest prize pool.']};
   const T3m={50:['Top three','Pick the three players you think score most.'],100:['Top five','Pick five. Their points add up.'],200:['Your match XI','Your match eleven and captain enter the top game.']};
   return `<div class="cgrid">${CFEE.map(fee=>{const isR=kind==='r';const c=isR?rContest(ref,fee):mContest(ref,fee);const t=(isR?T3:T3m)[fee];
@@ -2139,11 +2192,12 @@ const NI={
  fx:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="18" rx="4"/><path d="M4 11.5h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="17" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="17" r="1.3" fill="currentColor" stroke="none"/><path d="M13 17h2"/></svg>',
  match:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10.5"/><path d="M7.2 6.3c4.2 3.6 4.2 11.8 0 15.4"/><path d="M10.6 8.6l1.8-.9M11.6 12.2h2M11.6 15.8h2M10.6 19.4l1.8.9" stroke-width="1.6"/></svg>',
  lg:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24V11.5h8V24M3.5 24v-7.5H10M18 24v-9.5h6.5V24M2.5 24h23"/><path d="m14 4.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg>'};
-const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],['lg','Leagues',I.lg]];
+const TABS=[['home','Home',I.home],['team','My team',I.team],['fx','Fixtures',I.fx],['match','Match day',I.match],...(D.theme==='pl'?[['stats','Stats']]:[]),['lg','Leagues',I.lg]];
+NI.stats='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h20"/><rect x="6" y="13" width="4" height="8" rx="1"/><rect x="12" y="7" width="4" height="14" rx="1"/><rect x="18" y="10" width="4" height="11" rx="1"/></svg>';
 /* keep your place when the page redraws: the window, the player list and other scrolling boxes stay where they were */
 const KEEPS=['#plpanel','.sheet','.rhist','.fxgrid','.plist'];
 /* browser back and forward step through the game's own screens, instead of leaving the site */
-const NAVK=['tab','mode','nrv','ptab','lg','mc','mct','fxr','pv','dlg'];let NAVLAST=null,NAVPOP=false;
+const NAVK=['tab','mode','nrv','ptab','lg','mc','mct','fxr','pv','stc','str','dlg'];let NAVLAST=null,NAVPOP=false;
 const navSnap=()=>{const o={};NAVK.forEach(k=>o[k]=V[k]===undefined?null:V[k]);if(o.dlg)o.dlg=['mgr','p','tut','how','wallet','prof','c','result','toss','lgnew','lgjoin'].includes(o.dlg.t)?Object.fromEntries(Object.entries(o.dlg).filter(([k])=>['t','id','r','no','rr','ro'].includes(k))):null;try{return JSON.parse(JSON.stringify(o))}catch(e){return null}};
 function navSync(){if(!window.history||!history.pushState)return;const sn=navSnap();if(!sn)return;const k=JSON.stringify(sn);
   if(NAVLAST===null){try{history.replaceState({sft:sn,y:0},'')}catch(e){}}
@@ -2165,7 +2219,7 @@ function render(){if(D.theme)document.body.classList.add('th-'+D.theme);if(D.bra
   document.getElementById('bnav').innerHTML=`<div class="dock">${TABS.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-current="${V.tab===k?'page':'false'}"><span class="ni">${NI[k]}${badge(k)}</span><span class="nl">${l}</span></button>`).join('')}</div>`;
   const app=document.getElementById('app');
   const netWarn=NET.saveErr?`<div class="note or" style="margin-bottom:12px"><b>Your team is saved on this phone but isn't reaching the shared table yet.</b> Keep playing; it will catch up by itself once the connection works.</div>`:'';
-  app.innerHTML=netWarn+(V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?(V.mc?vMC(V.mc):vFix()):V.tab==='match'?vMatch():vLg());if(V.tab==='home')cbScroll(V.cb||0,false);
+  app.innerHTML=netWarn+(V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?(V.mc?vMC(V.mc):vFix()):V.tab==='match'?vMatch():V.tab==='stats'?vStats():vLg());if(V.tab==='home')cbScroll(V.cb||0,false);
   if(V.noKeep){V.noKeep=false}else if(sameView){const restore=()=>{kept.forEach(([sel,i,t,l])=>{const e=document.querySelectorAll(sel)[i];if(e){e.scrollTop=t;e.scrollLeft=l}});if(Math.abs(scrollY-wy)>1)scrollTo(0,wy)};restore();requestAnimationFrame(restore)}
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
   if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='triv'?dTriv():d.t==='p6'?dP6():d.t==='qa'?dQA():d.t==='mch'?dCh(d.no,d.k):d.t==='msub'?dMsub(d.no,d.slot):d.t==='mgr'?dMgr(d.id,d.r):d.t==='pick'?dPick(d.role):dOnboard();
@@ -2268,6 +2322,9 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='mct'){V.mct=el.dataset.v;return render()}
   if(a==='mgr'){V.dlg={t:'mgr',id:el.dataset.v,r:+el.dataset.r||null};return render()}
   if(a==='mgp'){V.dlg={t:'p',id:el.dataset.id,rr:V.dlg&&V.dlg.r||shownR(),ro:true};return render()}
+  if(a==='sttab'){V.tab='stats';V.stc=el.dataset.v;V.str=null;scrollTo(0,0);return render()}
+  if(a==='stc'){V.stc=el.dataset.v;return render()}
+  if(a==='strn'){V.str=el.dataset.v?+el.dataset.v:null;return render()}
   if(a==='tp10'){V.tp10=!V.tp10;return render()}
   if(a==='hlg'){V.tab='lg';V.ptab='leagues';V.lg=el.dataset.v||null;scrollTo(0,0);return render()}
   if(a==='hlgj'||a==='hlgn'){V.tab='lg';V.ptab='leagues';V.lg=null;V.dlg={t:a==='hlgj'?'lgjoin':'lgnew'};return render()}
