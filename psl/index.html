@@ -983,6 +983,54 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .cbc .mbn span img{display:none}
 .cbc .mbn span{font-size:15px}
 .mcard .mbn span img{display:none}.mcard .mbn span{font-size:17px}
+/* pre-season banner */
+.ssn{position:relative;border-radius:24px;overflow:hidden;background:#020E43;color:#fff;box-shadow:0 10px 30px rgba(2,14,67,.3);isolation:isolate}
+.ssart{height:230px;background:#020E43 url(art/season.webp) 78% 30%/auto 128% no-repeat}
+.sstx{position:relative;padding:4px 18px 20px;margin-top:-40px;background:linear-gradient(180deg,rgba(2,14,67,0),#020E43 40px)}
+.ssn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--psl);opacity:.9}
+.sstx .offl{margin:0 0 10px;padding-top:30px}
+.sstx h2{font:800 30px/1.08 Garp!important;letter-spacing:-.03em;margin:0 0 10px}
+.sstx h2 span{color:var(--lime)}
+.sstx p{color:#cdd6f0;font-size:15px;line-height:1.45;margin:0 0 14px;max-width:46ch}
+.ssc{justify-content:flex-start}.ssc span{background:rgba(255,255,255,.08)}
+.ssd{font-weight:600;color:#fff!important}
+.ssb{display:flex;gap:10px;flex-wrap:wrap}.ssb .btn{min-height:50px;font-weight:700;font-size:17px}
+.ssh{background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35)!important}
+@media(min-width:900px){.ssn{display:grid;grid-template-columns:1fr;min-height:420px}
+ .ssart{position:absolute;inset:0;height:auto;background-position:right center;background-size:cover}
+ .sstx{margin:0;background:linear-gradient(90deg,#020E43 0 38%,rgba(2,14,67,.6) 55%,rgba(2,14,67,0) 70%);padding:36px 40px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+ .sstx>*{max-width:470px}.sstx h2{font-size:44px!important}.sstx .offl{padding-top:0}}
+/* free contests */
+.frg{display:grid;gap:14px}
+@media(min-width:760px){.frg{grid-template-columns:1fr 1fr}}
+.frc{border-radius:20px;overflow:hidden;background:#141E23;color:#fff}
+.frv{height:150px;position:relative;overflow:hidden}
+.p6v{background:radial-gradient(ellipse at 50% 120%,rgba(0,210,169,.25),transparent 60%),#18262c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.p6n{display:flex;gap:10px}.p6n span,.p6n b{display:grid;place-items:center;width:52px;height:48px;border-radius:10px;background:#22343b;border:1px solid rgba(255,255,255,.12);font:800 22px Garp}
+.p6n b{color:var(--lime);transform:translateY(-6px)}
+.p6p{width:62%;height:34px;border-radius:50%;background:linear-gradient(180deg,#2E8B57,#1e6a42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);position:relative}
+.p6p::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:26px;transform:translate(-50%,-50%) perspective(40px) rotateX(55deg);background:#d9c08e;border-radius:2px}
+.qav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px 0;background:linear-gradient(180deg,#22343b,#18262c)}
+.qav>span,.qap>span{position:relative;display:block}
+.qav i,.qap i{position:absolute;top:6px;left:6px;z-index:2;font:800 12px Fira;font-style:normal;background:var(--lime);color:var(--iron);border-radius:6px;padding:2px 6px}
+.qaf{position:relative;display:block;overflow:hidden;aspect-ratio:1.2/1;width:100%}
+.qav .qaf{height:140px;aspect-ratio:auto;border-radius:12px 12px 0 0;background:#2a3e46}
+.qaf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.frb{padding:14px 16px 16px}.frb small{color:var(--lime);font:600 13px Fira}.frb h3{font:800 24px Garp!important;margin:4px 0 6px;color:#fff}.frb p{color:#c9d6d9;font-size:14px;margin:0 0 12px}
+.frb .btn{width:100%;min-height:48px;font-weight:700}
+.p6m{border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;margin:0 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p6m legend{font:600 13px Fira;color:var(--mute);padding:0 4px}
+.p6o{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font:600 14px Fira;text-align:left;position:relative}
+.p6o img{width:26px;height:26px;object-fit:contain}.p6o.on{border-color:var(--iron);background:var(--mint)}
+.p6o.won.on{border-color:#0a8a5f}.p6o.lost.on{border-color:var(--or);background:#fff1ec}.p6o i{margin-left:auto;font-style:normal}
+.qap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.qap .qaf{border-radius:10px;background:#E8FFF6}
+.qaq{margin-bottom:12px}.qaq b{display:block;font:700 15px Fira;margin-bottom:6px}
+.qao{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qao button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px;font:600 14px Fira;text-align:left}
+.qao button i{font-style:normal;font-size:12px;background:#F4F7F6;border-radius:6px;padding:2px 6px}
+.qao button.on{border-color:var(--iron);background:var(--mint)}.qao button.ok{border-color:#0a8a5f;background:#e3f7ee}.qao button.no{border-color:var(--or);background:#fff1ec}
+.frl{margin:8px 0 0!important;font-size:13px!important;color:var(--lime)!important;text-align:center}
+@media(min-width:760px){.nmpl{justify-content:center;gap:min(22%,240px)}}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1533,6 +1581,39 @@ function homeTop(){const n=shownR();const opened=n&&rOpen(n)&&teamsPlayed(n)>0;c
   return `<section class="sec htop"><div class="sech"><h2>${title}</h2>${opened&&!rClosed(n)?'<span class="hftag lv">Live</span>':''}</div>
    ${list.map((x,i)=>`<button class="htr" data-a="pcard" data-id="${x.p.id}"><span class="htk">${i+1}</span><span class="hta">${photo(x.p)?`<img src="${photo(x.p)}" alt="">`:`<img class="k" src="${kit(x.p.team)}" alt="">`}</span><span class="htn"><b>${esc(x.p.name)}</b><small><img src="${kit(x.p.team)}" alt="">${esc(shortT(x.p.team))}, ${({WK:'keeper',BAT:'batter',AR:'all-rounder',BOWL:'bowler'})[x.p.role]}</small></span><span class="htv">${fmt(x.v)}<small>${unit}</small></span></button>`).join('')}
    <button class="pill htm" data-a="tp10">${V.tp10?'Show top 5':'Show top 10'}</button></section>`}
+/* pre-season banner: the league's stars and the trophy, asking people to build their team before the first round */
+function seasonBanner(){const r=preseason()?1:(editR()||1);const fm=firstMatch(r);const lockAt=fm?fm.st:0;const ms=lockAt-Date.now();
+  return `<section class="ssn"><div class="ssart" role="img" aria-label="PSL stars with the trophy"></div><div class="sstx">
+   <div class="offl"><img src="art/psl-logo.png" alt="HBL PSL"><span>The official fantasy game of the HBL PSL</span></div>
+   <h2>${preseason()?'The season starts soon.':`Round ${r} is next.`}<br><span>Build your team before round ${r}.</span></h2>
+   <p>Fifteen players, Rs 100m. Your eleven score from every ball, all season long, in one league with everyone else.</p>
+   ${ms>0?`<div class="nmc ssc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:fm?`<p class="ssd">Deadline: ${esc(when(fm))}</p>`:''}
+   <div class="ssb"><button class="btn pri" data-a="tab" data-v="tr">Build your team <span aria-hidden="true">›</span></button><button class="btn ssh" data-a="tut">How to play</button></div></div></section>`}
+/* free contests, after the PSL Fantasy League site: Predict Six and Quiz Arena. They pay out in XP */
+const winnerOf=no=>{if(!done(no))return null;const h=innOf(no,'h'),a=innOf(no,'a');if(!h||!a||h.r===a.r)return null;return h.r>a.r?'h':'a'};
+function p6Set(){const cur=S.p6;if(cur&&cur.nos&&cur.nos.some(no=>!done(no)))return cur;const nos=FX.filter(f=>!played(f.no)).slice(0,6).map(f=>f.no);if(!nos.length)return cur||null;
+  if(cur&&cur.nos&&cur.nos.every(no=>done(no))&&Object.keys(cur.picks||{}).length){(S.p6old||(S.p6old=[])).push(cur)}S.p6={nos,picks:{}};return S.p6}
+const p6Right=set=>set?set.nos.filter(no=>set.picks[no]&&winnerOf(no)===set.picks[no]).length:0;
+function dP6(){const set=p6Set();if(!set)return `<h2>Predict Six</h2><p class="mute">No matches left to predict.</p>`;const doneN=set.nos.filter(done).length;
+  return `<h2>Predict Six</h2><p class="mute" style="margin:6px 0 12px">Pick the winner of each of the next six matches. Each pick locks at that match's toss. 25 XP for every one you get right.</p>
+   ${doneN?`<div class="note lime" style="margin-bottom:10px"><b>${p6Right(set)} of ${doneN}</b> right so far, ${p6Right(set)*25} XP.</div>`:''}
+   ${set.nos.map(no=>{const f=fx(no),pk=set.picks[no],lk=started(no),w=winnerOf(no);const opt=sd=>{const t=f[sd];const on=pk===sd;const res=done(no)?(w===sd?' won':' lost'):'';return `<button class="p6o${on?' on':''}${res}" data-a="p6" data-no="${no}" data-v="${sd}" ${lk?'disabled':''}><img src="${kit(t)}" alt="">${esc(T[t].name)}${on&&done(no)?`<i>${w===sd?'✓':'✗'}</i>`:''}</button>`};
+     return `<fieldset class="p6m"><legend>Match ${no}, ${esc(f.date)}${lk&&!done(no)?', locked':''}</legend>${opt('h')}${opt('a')}</fieldset>`}).join('')}
+   <div class="acts"><button class="btn pri" data-a="close">${Object.keys(set.picks).length?'Done':'Close'}</button></div>`}
+function qaSet(day){const R=rng(day*104729+17);const ts=Object.keys(T).map(t=>[R(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,4);
+  const ps=ts.map(t=>{const c=Object.values(P).filter(p=>p.team===t&&p.ph).sort((a,b)=>b.price-a.price).slice(0,4);return c[Math.floor(R()*c.length)]}).filter(Boolean);
+  const order=ps.map(p=>[R(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return{ps,qs:order.map(p=>({t:p.team,a:ps.indexOf(p)}))}}
+function dQA(){const day=dayKey();const {ps,qs}=qaSet(day);const st=(S.qa||(S.qa={}))[day];const sel=V.dlg.sel||(V.dlg.sel=st?[...st.ans]:Array(qs.length).fill(null));const fin=!!st;
+  return `<h2>Quiz Arena</h2><p class="mute" style="margin:6px 0 10px">Match each PSL shirt to the right player. Four questions, 10 XP for each one you get right. A new set every day.</p>
+   <div class="qap">${ps.map((p,i)=>`<span><i>${'ABCD'[i]}</i><span class="qaf"><img src="${photo(p)}" alt=""></span></span>`).join('')}</div>
+   ${qs.map((q,j)=>`<div class="qaq"><b>${String(j+1).padStart(2,'0')}. Who is wearing the ${esc(T[q.t].name)} kit?</b><div class="qao">${ps.map((p,i)=>`<button class="${sel[j]===i?'on':''}${fin?(i===q.a?' ok':sel[j]===i?' no':''):''}" data-a="qasel" data-q="${j}" data-v="${i}" ${fin?'disabled':''}><i>${'ABCD'[i]}</i>${esc(p.name)}</button>`).join('')}</div></div>`).join('')}
+   <div class="acts">${fin?`<span class="mute" style="margin-right:auto">You got ${st.ok} of ${qs.length} today, ${st.ok*10} XP.</span><button class="btn pri" data-a="close">Done</button>`:`<button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="qasub" ${sel.every(x=>x!==null)?'':'disabled'}>Submit answers</button>`}</div>`}
+function freeBox(){const set=p6Set();const day=dayKey();const qa=(S.qa||{})[day];const {ps}=qaSet(day);const n=set?Object.keys(set.picks).length:0;const doneN=set?set.nos.filter(done).length:0;
+  return `<section class="sec frx"><div class="sech"><h2>Free contests</h2><span class="hftag">Free to play</span></div><div class="frg">
+   <article class="frc"><div class="frv p6v"><div class="p6n"><span>01</span><b>?</b><span>06</span></div><div class="p6p"></div></div><div class="frb"><small>Free contest, 6 matches</small><h3>Predict Six</h3><p>Pick the winners of the next six matches. 25 XP for each one you get right.</p>
+    <button class="btn pri" data-a="p6open">${doneN?`${p6Right(set)} of ${doneN} right. See picks`:n?`${n} of 6 picked. Change picks`:'Start predicting'}</button>${!n&&(S.p6old||[]).length?`<p class="frl">Your last six: ${p6Right(S.p6old[S.p6old.length-1])} right, ${p6Right(S.p6old[S.p6old.length-1])*25} XP</p>`:''}</div></article>
+   <article class="frc"><div class="frv qav">${ps.map((p,i)=>`<span><i>${'ABCD'[i]}</i><span class="qaf"><img src="${photo(p)}" alt="" loading="lazy"></span></span>`).join('')}</div><div class="frb"><small>Free contest, 4 questions</small><h3>Quiz Arena</h3><p>Know the kits? Match each shirt to the right player. A new set every day.</p>
+    <button class="btn pri" data-a="qaopen">${qa?`Done today, ${qa.ok} of 4`:'Play quiz'}</button></div></article></div></section>`}
 function homeFx(){const n=liveRs()[0]||editR()||NR;const ms=(GM[n]||[]);if(!ms.length)return'';
   const row=no=>{const f=fx(no);const pl=played(no),lv=inPlay(no);const ih=pl?innOf(no,'h'):null,ia=pl?innOf(no,'a'):null;const w=when(f).split(', ');
     const sc=x=>pl?`<em>${x?x.r+'/'+x.w:'Yet to bat'}</em>`:'';
@@ -1559,7 +1640,7 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
     lg=`<section class="fhlg"><h2>Leagues</h2><div class="fhbs2"><button data-a="hlgj">+ Join a league</button><button data-a="hlgn">Create a league</button></div>
      <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`${D.theme==='pl'?'<img class="empt" src="art/empty-leagues.webp" alt="">':''}<p class="mute">None yet. Make one and send the code to your friends.</p>`}
      <h3>General leagues</h3>${L.filter(l=>!l.priv).map(row).join('')}</section>`}
-  return `${card}${D.theme==='pl'?nextMd()+homeFx()+homeTop():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
+  return `${D.theme==='pl'&&!ready?seasonBanner():card}${D.theme==='pl'?nextMd()+freeBox()+homeFx()+homeTop():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
 function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. Each scores his team\'s match for this round.'],100:['Top five','Pick five players. Their round points add up.'],200:['Your eleven','Your round eleven and captain go in. The biggest prize pool.']};
   const T3m={50:['Top three','Pick the three players you think score most.'],100:['Top five','Pick five. Their points add up.'],200:['Your match XI','Your match eleven and captain enter the top game.']};
   return `<div class="cgrid">${CFEE.map(fee=>{const isR=kind==='r';const c=isR?rContest(ref,fee):mContest(ref,fee);const t=(isR?T3:T3m)[fee];
@@ -1671,7 +1752,7 @@ const CHAL={bat:{n:3,t:'Batter challenge',d:'Pick 3 batters. 1 XP for every run 
 const chOf=no=>(S.ch||(S.ch={}))[no]||(S.ch[no]={bat:[],bowl:[],ct:[]});
 const chXP=(no,k)=>{const R=RES[no];if(!R||!done(no))return null;return (chOf(no)[k]||[]).reduce((a,id)=>a+CHAL[k].xp(stat0((R.st||{})[id])),0)};
 /* XP: trivia answers, saved elevens and challenge results. 500 XP a level */
-function xpTotal(){let x=0;Object.values(S.triv||{}).forEach(d=>x+=(d.ok||0)*20);Object.entries(S.mt||{}).forEach(([no,mt])=>{if(mt&&mt.saved)x+=10});
+function xpTotal(){let x=0;[S.p6,...(S.p6old||[])].forEach(st=>x+=p6Right(st)*25);Object.values(S.qa||{}).forEach(d=>x+=(d.ok||0)*10);Object.values(S.triv||{}).forEach(d=>x+=(d.ok||0)*20);Object.entries(S.mt||{}).forEach(([no,mt])=>{if(mt&&mt.saved)x+=10});
   Object.keys(S.ch||{}).forEach(no=>Object.keys(CHAL).forEach(k=>{const v=chXP(+no,k);if(v)x+=v}));return x}
 const lvl=x=>({n:Math.floor(x/500)+1,into:x%500});
 function badges(){const mts=Object.entries(S.mt||{}).filter(([,m])=>m&&m.saved);const tv=Object.values(S.triv||{});
@@ -2087,7 +2168,7 @@ function render(){if(D.theme)document.body.classList.add('th-'+D.theme);if(D.bra
   app.innerHTML=netWarn+(V.tab==='home'?vHome():V.tab==='team'?vMyTeam():V.tab==='fx'?(V.mc?vMC(V.mc):vFix()):V.tab==='match'?vMatch():vLg());if(V.tab==='home')cbScroll(V.cb||0,false);
   if(V.noKeep){V.noKeep=false}else if(sameView){const restore=()=>{kept.forEach(([sel,i,t,l])=>{const e=document.querySelectorAll(sel)[i];if(e){e.scrollTop=t;e.scrollLeft=l}});if(Math.abs(scrollY-wy)>1)scrollTo(0,wy)};restore();requestAnimationFrame(restore)}
   const dl=document.getElementById('dlg');const d=V.dlg||(!S.user?(S.tutSeen?{t:'ob'}:{t:'tut'}):null);
-  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='triv'?dTriv():d.t==='mch'?dCh(d.no,d.k):d.t==='msub'?dMsub(d.no,d.slot):d.t==='mgr'?dMgr(d.id,d.r):d.t==='pick'?dPick(d.role):dOnboard();
+  if(d){const inner=d.t==='p'?dPlayer(d.id,d):d.t==='prof'?dProfile(d.id):d.t==='toss'?dToss(d.no):d.t==='sub'?dSub(d.r,d.out):d.t==='ltr'?dLiveTr(d.r,d.out):d.t==='result'?dResult(d.no):d.t==='c'?dContest(d.k,d.r,d.f):d.t==='conftr'?dConfTr():d.t==='wallet'?dWallet():d.t==='lgnew'?dLeague(false):d.t==='lgjoin'?dLeague(true):d.t==='how'?dHow():d.t==='tut'?dTut():d.t==='triv'?dTriv():d.t==='p6'?dP6():d.t==='qa'?dQA():d.t==='mch'?dCh(d.no,d.k):d.t==='msub'?dMsub(d.no,d.slot):d.t==='mgr'?dMgr(d.id,d.r):d.t==='pick'?dPick(d.role):dOnboard();
     const lockd=d.t==='ob'||(d.t==='tut'&&!S.tutSeen);const same=render.lastDlg===d.t;render.lastDlg=d.t;dl.innerHTML=`<div class="scrim" data-a="${lockd?'':'close'}"><div class="sheet${d.t==='tut'?' tut':''}${same?' still':''}" role="dialog" aria-modal="true">${lockd?'':`<button class="x" data-a="close" aria-label="Close">×</button>`}${inner}</div></div>`;document.body.style.overflow='hidden'}
   else{dl.innerHTML='';document.body.style.overflow='';render.lastDlg=null}
   document.getElementById('toast').innerHTML=V.toast?`<div class="toast" role="status">${V.toast}</div>`:'';
@@ -2151,6 +2232,11 @@ function act(a,el){const id=el.dataset.id;const d=V.dlg;
   if(a==='chtog'){const s=V.dlg.pick;const i=s.indexOf(id);if(i>=0)s.splice(i,1);else if(s.length<CHAL[V.dlg.k].n)s.push(id);return render()}
   if(a==='chsave'){chOf(V.dlg.no)[V.dlg.k]=[...V.dlg.pick];save();toast(`${CHAL[V.dlg.k].t} saved.`);V.dlg=null;return render()}
   if(a==='triv'){V.dlg={t:'triv'};return render()}
+  if(a==='p6open'){p6Set();save();V.dlg={t:'p6'};return render()}
+  if(a==='p6'){const set=p6Set();const no=+el.dataset.no;if(started(no))return;set.picks[no]=el.dataset.v;save();return render()}
+  if(a==='qaopen'){V.dlg={t:'qa'};return render()}
+  if(a==='qasel'){V.dlg.sel[+el.dataset.q]=+el.dataset.v;return render()}
+  if(a==='qasub'){const day=dayKey();const {qs}=qaSet(day);const sel=V.dlg.sel;(S.qa||(S.qa={}))[day]={ans:[...sel],ok:qs.filter((q,j)=>sel[j]===q.a).length};save();toast(`You got ${S.qa[day].ok} of ${qs.length}. +${S.qa[day].ok*10} XP`);return render()}
   if(a==='tvans'){const day=dayKey();const qs=trivia(day);const st=S.triv[day];const i=st.ans.length;if(i>=qs.length)return;const v=+el.dataset.v;st.ans.push(v);if(v===qs[i].a)st.ok++;save();toast(v===qs[i].a?'Right. +20 XP':`Not quite. It was ${esc(qs[i].o[qs[i].a])}.`);return render()}
   if(a==='msave'){S.mt[V.mno].saved=true;save();toast('Match eleven saved.');return}
   if(a==='hlb'){V.hlb=el.dataset.v;return render()}
