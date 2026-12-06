@@ -812,6 +812,22 @@ details>summary{list-style-position:inside}
 .th-pl h1,.th-pl h2,.th-pl h3{font-family:Fira;font-weight:700;text-transform:none;letter-spacing:-.015em;line-height:1.12}
 .th-pl h2{font-size:26px}.th-pl h3{font-size:19px}
 .th-pl .sheet h2{font-size:26px}
+/* PSL art from Creative Claw */
+.th-pl .fh{background:#141E23 url(art/hero.webp) center/cover no-repeat}
+.th-pl .fh::before{opacity:.18}.th-pl .fh::after{display:none}.th-pl .fh .ov{display:none}
+.empt{display:block;width:140px;height:140px;margin:4px auto 6px;object-fit:contain}
+.th-pl .fhlg .empt+p{text-align:center}
+.pbn{position:relative;margin-top:16px;border-radius:24px;overflow:hidden;background:#141E23 url(art/wide.webp) 60% center/cover no-repeat;color:#fff;padding:18px 16px 14px;box-shadow:0 10px 30px rgba(20,30,35,.18);isolation:isolate}
+.pbn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--psl,linear-gradient(90deg,#AAFF3C,#00D2A9));opacity:.8}
+.pbh small{display:block;color:var(--teal);font:600 14px Fira}
+.pbh h2{font:700 26px/1.1 Fira!important;text-transform:none;color:#fff;margin-top:2px}
+.pbr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.pbp{position:relative;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;color:#fff}
+.pbp img{width:100%;height:132px;object-fit:cover;object-position:top;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
+.pbt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;width:100%;background:rgba(20,30,35,.72);backdrop-filter:blur(6px);border:1px solid rgba(232,255,246,.14);border-radius:12px;padding:6px 8px;margin-top:-14px;text-align:left}
+.pbt i{grid-row:1/3;font:400 22px Garp;font-style:normal;color:var(--lime)}
+.pbt b{font:700 14px Fira;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbt em{font:600 13px Fira;font-style:normal;color:#c9d6d9}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1334,6 +1350,13 @@ function vHome(){
   <div class="sec grid2"><div><div class="sech"><h2>Leaderboard</h2></div>${miniBoard()}</div><div><div class="sech"><h2>Top players</h2><span class="mute">Season points</span></div>${topPlayers()}</div></div>`}
 /* Mock PSL home: one card for your team and round, quick links, then your leagues, like the FPL app */
 /* this round's matches on Home, like the Premier League's matchweek list */
+/* a banner of real player cut-outs over the season art: this round's top scorers, or the most picked before a ball is bowled */
+function homeStars(){const n=shownR();const withPh=Object.values(P).filter(p=>p.ph);let list,title,lab;
+  const opened=n&&rOpen(n)&&teamsPlayed(n)>0;
+  if(opened){list=withPh.map(p=>({p,v:rPts(n,p.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);title='Top scorers';lab=`Round ${n}${rClosed(n)?'':', so far'}`}
+  if(!list||list.length<3){list=withPh.map(p=>({p,v:selPct(p.id)})).sort((a,b)=>b.v-a.v||b.p.price-a.p.price).slice(0,3);title='Most picked';lab='Across all teams';opened&&(list=list)}
+  const pts=title==='Top scorers';
+  return `<section class="pbn" aria-label="${title}"><div class="pbh"><small>${esc(lab)}</small><h2>${title}</h2></div><div class="pbr">${list.map((x,i)=>`<button class="pbp" data-a="pcard" data-id="${x.p.id}"><img src="${photo(x.p)}" alt="" loading="lazy"><span class="pbt"><i>${i+1}</i><b>${esc(sur(x.p.name))}</b><em>${pts?fmt(x.v)+' pts':fmt(x.v)+'%'}</em></span></button>`).join('')}</div></section>`}
 function homeFx(){const n=liveRs()[0]||editR()||NR;const ms=(GM[n]||[]);if(!ms.length)return'';
   const row=no=>{const f=fx(no);const pl=played(no),lv=inPlay(no);const ih=pl?innOf(no,'h'):null,ia=pl?innOf(no,'a'):null;const w=when(f).split(', ');
     const sc=x=>pl?`<em>${x?x.r+'/'+x.w:'Yet to bat'}</em>`:'';
@@ -1358,9 +1381,9 @@ function vHomeF(){const u=S.user,ready=u&&S.squad.length===15&&S.xi.length===11;
   let lg='';if(ready){const L=myLeagues();const mv=l=>l.gw?0:rankMove(l.f);
     const row=l=>{const rk=rankIn(table(l.f,l.gw));const m=mv(l);return `<button class="fhr" data-a="hlg" data-v="${esc(l.k)}"><span>${esc(l.name)}</span><b class="num">${rk??'–'}</b><i class="${m>0?'up':m<0?'dn':'eq'}" aria-label="${m>0?'Up '+m:m<0?'Down '+(-m):'No change'}"></i></button>`};
     lg=`<section class="fhlg"><h2>Leagues</h2><div class="fhbs2"><button data-a="hlgj">+ Join a league</button><button data-a="hlgn">Create a league</button></div>
-     <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`<p class="mute">None yet. Make one and send the code to your friends.</p>`}
+     <h3>Private leagues</h3>${S.leagues.length?L.filter(l=>l.priv).map(row).join(''):`${D.theme==='pl'?'<img class="empt" src="art/empty-leagues.webp" alt="">':''}<p class="mute">None yet. Make one and send the code to your friends.</p>`}
      <h3>General leagues</h3>${L.filter(l=>!l.priv).map(row).join('')}</section>`}
-  return `${card}${D.theme==='pl'?homeFx():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
+  return `${card}${D.theme==='pl'?homeStars()+homeFx():''}${contestBar()}${DEMO&&canClock()?`<div class="sec">${demoBox()}</div>`:''}${links}${lg}`}
 function contestTiles(kind,ref){const T3={50:['Top three','Pick three players. Each scores his team\'s match for this round.'],100:['Top five','Pick five players. Their round points add up.'],200:['Your eleven','Your round eleven and captain go in. The biggest prize pool.']};
   const T3m={50:['Top three','Pick the three players you think score most.'],100:['Top five','Pick five. Their points add up.'],200:['Your match XI','Your match eleven and captain enter the top game.']};
   return `<div class="cgrid">${CFEE.map(fee=>{const isR=kind==='r';const c=isR?rContest(ref,fee):mContest(ref,fee);const t=(isR?T3:T3m)[fee];
@@ -1599,7 +1622,7 @@ function vMC(no){const f=fx(no),M=MATCH[no]||{},n=f.r[f.h],st=M.st||{};const tab
    ${tick}<div class="mcmeta">Round ${n}${f.r[f.a]!==n?` and ${f.r[f.a]}`:''} · Match ${no} · ${esc(when(f))}${f.city?' · '+esc(f.city):''}${M.res?`<b>${esc(M.res)}</b>`:''}</div>`;
   const back=`<button class="btn sm" data-a="mcx" style="margin-bottom:10px">‹ Fixtures</button>`;
   const play=!played(no)?`<div class="mcplay"><span>${atToss(no)?'The XIs are out.':'XIs come at the toss.'} Pick eleven from this match for the Match day games.</span><button class="btn pri sm" data-a="mopen" data-no="${no}">Play match day</button></div>`:'';
-  if(!M.xi)return back+head+play+`<div class="mcsec"><p class="mute" style="text-align:center;margin:0">Nothing to show until the toss. Scores, stats and points appear here from the first ball.</p></div>`;
+  if(!M.xi)return back+head+play+`<div class="mcsec">${D.theme==='pl'?'<img class="empt" src="art/empty-toss.webp" alt="">':''}<p class="mute" style="text-align:center;margin:0">Nothing to show until the toss. Scores, stats and points appear here from the first ball.</p></div>`;
   const tabs=`<div class="mctabs">${[['det','Match details'],['ps','Player stats']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="mct" data-v="${k}">${l}</button>`).join('')}</div>`;
   const pts=RP(no),bon=(RES[no]||{}).bonus||{};const mine=new Set(S.rt[n]?S.rt[n].xi:[]);
   const nm=id=>esc(sur(P[id].name));
