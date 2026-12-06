@@ -962,6 +962,27 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .nmfoot{position:relative;background:#141E23;padding:14px 16px 16px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--c1) 0 50%,var(--c2) 50% 100%) 1}
 .nmd::after{display:none}
 .hfr{grid-template-columns:1fr 30px 84px 30px 1fr}.hfm small{white-space:nowrap}
+/* photo frames take the photos' own shape (about 1.2 wide to 1 tall), so shoulders are never cropped */
+.mbp{width:auto}
+.mbp .mbf{height:112px;width:auto;aspect-ratio:1.2/1}
+.mbp .mbf img,.nmpl .nmf img{object-fit:contain;object-position:50% 100%}
+.nmpl{padding:0 3%}
+.nmpl .nmf{height:150px;width:auto;aspect-ratio:1.2/1;max-width:48%}
+@media(min-width:900px){.th-pl .mcard .mb .mbf,.th-pl .mb .mbf{height:128px}}
+.mbn{grid-template-columns:1fr auto 1fr}
+.mbn span{font:800 16px Garp}
+.mbn em{display:flex;flex-direction:column;align-items:center;font:500 11px Fira;color:#9fb0b4;line-height:1.2;white-space:nowrap}
+.mbn em b{font:800 15px Garp;color:#fff}
+.mbp.l{left:3%}.mbp.r{right:3%}
+.th-pl .mb,.th-pl .mcard .mb{height:136px}
+.mbp .mbf{height:104px}
+.mbn{gap:10px}
+.mbn span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.mbn span:first-child{text-align:left}.mbn span:last-child{text-align:right}
+.mbn span img{display:inline-block;vertical-align:-6px;margin:0 6px}
+.cbc .mbn span img{display:none}
+.cbc .mbn span{font-size:15px}
+.mcard .mbn span img{display:none}.mcard .mbn span{font-size:17px}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1450,8 +1471,8 @@ const starOf=(t,no)=>{const xi=atToss(no)?xiOf(no):null;return Object.values(P).
 function mbArt(f,st){const sh=starOf(f.h,f.no),sa=starOf(f.a,f.no),w=when(f).split(', ');
   const fig=(p,side)=>p?`<span class="mbp ${side}"><span class="mbf"><img src="${photo(p)}" alt=""></span></span>`:'';
   return `<div class="mb" style="--c1:${T[f.h].c1||'#141E23'};--c2:${T[f.a].c1||'#141E23'}">${fig(sh,'l')}${fig(sa,'r')}
-   <div class="mbc"><b class="mbtime">${esc((w[1]||'').replace(' PKT',''))}</b><small>${esc(w[0]||'')}</small></div></div>
-   <div class="mbn"><span><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</span><em>v</em><span>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></span></div>`}
+</div>
+   <div class="mbn"><span><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</span><em><b>${esc((w[1]||'').replace(' PKT',''))}</b>${esc(w[0]||'')}</em><span>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></span></div>`}
 function contestBar(){const list=FX.filter(f=>!played(f.no)).slice(0,8);if(!list.length)return'';const i=Math.min(V.cb||0,list.length-1);
   const card=f=>{const st=atToss(f.no)?'toss':'open';const mt=S.mt[f.no];const picked=mt&&mt.saved;const ent=CFEE.filter(fee=>S.mcont[f.no+'-'+fee]);
     return `<div class="cbc" data-no="${f.no}"><div class="cbtop"><span class="tag ${st==='toss'?'toss':'open'}">${st==='toss'?'Changes open':HMD?'Open':'Contest open'}</span><span class="cbt" data-lock="${f.no}">${st==='toss'?'XIs are in':esc(lockIn(f))}</span></div>
