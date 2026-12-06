@@ -1110,6 +1110,11 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .mdhero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:radial-gradient(120% 140% at 0 0,#24343b,#141E23 60%);border-radius:20px;padding:16px 18px;margin-bottom:14px;color:#dfe9eb}
 .mdhero img{height:64px;width:auto}
 .mdhero p{margin:0;flex:1;min-width:180px;font:600 16px/1.35 Fira}
+/* Match Day wordmark */
+.mdlg{display:inline-flex;align-items:center;gap:.22em;font-family:Fira,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1;color:#fff;white-space:nowrap}
+.mdlg b{font-weight:800;background:var(--lime);color:#141E23;border-radius:.24em;padding:.08em .22em .14em;transform:rotate(-3deg);display:inline-block}
+.mdlg.sm{font-size:19px}.mdlg.lg{font-size:40px}
+.mdlg.dk{color:#141E23}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1659,7 +1664,7 @@ const nmLine=f=>NML[f.no%NML.length];
 function nmdCard(f){const st=atToss(f.no)?'toss':'open';const w=when(f).split(', ');const lockAt=fx(f.no).st-30*60e3;const ms=lockAt-Date.now();
   const mt=S.mt[f.no],ent=CFEE.filter(fee=>S.mcont[f.no+'-'+fee]).length;
   const sp=[f.h,f.a].map(t=>starOf(t,f.no));
-  return `<article class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmart"><div class="nmh"><span class="nmk">${D.theme==='pl'?`<img class="nmlogo" src="art/md-logo.png" alt="Match day">`:'Match day.'}<b>Match ${f.no}</b></span><span class="tag ${st}">${st==='toss'?'XIs are in':HMD?'Open':'Contest open'}</span></div>
+  return `<article class="nmd" style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"><div class="nmart"><div class="nmh"><span class="nmk">${D.theme==='pl'?`<span class="mdlg sm" aria-label="Match day">Match<b>Day</b></span>`:'Match day.'}<b>Match ${f.no}</b></span><span class="tag ${st}">${st==='toss'?'XIs are in':HMD?'Open':'Contest open'}</span></div>
    <div class="nmt2"><b><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))}</b><em>VS</em><b>${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></b></div>
    <p class="nmhl">${esc(nmLine(f))}</p><p class="nmw">${esc(w[0])}, ${esc((w[1]||'').replace(' PKT',''))}</p>
    ${ms>0&&st==='open'?`<div class="nmc" data-cd="${lockAt}">${cdParts(ms).map(([v,l])=>`<span><b>${String(v).padStart(2,'0')}</b><small>${l}</small></span>`).join('')}</div>`:`<p class="nmw nml">${st==='toss'?'Make your changes before the first ball':'Locks at the toss'}</p>`}
@@ -1937,7 +1942,7 @@ function mdExtras(no,mt,done){const subs=mt.subs||[null,null];const c=chOf(no);c
   return `<div class="sec"><div class="sech"><h2 style="font-size:20px">Super subs</h2><span class="mute">Up to two</span></div><p class="mute" style="margin:-4px 2px 10px">Nominate players outside your eleven. If one of your eleven isn't in the XI at the toss, a super sub comes on in his place and scores for you.</p>${slot(0)}${slot(1)}</div>
   <div class="sec"><div class="sech"><h2 style="font-size:20px">Challenges</h2><span class="mute">Earn XP</span></div>${Object.keys(CHAL).map(card).join('')}</div>`}
 function vMatch(){const no=V.mno;if(!no){
-   return `${D.theme==='pl'?`<div class="mdhero"><img src="art/md-logo.png" alt="Match day"><p>A game for every match. Pick eleven, name your captain, win the night.</p></div>`:`<div class="sech"><h2>Match day</h2><span class="mute">A game for every match</span></div>`}
+   return `${D.theme==='pl'?`<div class="mdhero"><span class="mdlg lg" aria-label="Match day">Match<b>Day</b></span><p>A game for every match. Pick eleven, name your captain, win the night.</p></div>`:`<div class="sech"><h2>Match day</h2><span class="mute">A game for every match</span></div>`}
    ${HMD?`<div class="note" style="margin-bottom:12px">${D.theme==='pl'?'How it works: build':'A game for every match. Build'} an eleven from the two squads for Rs 100m, pick a captain (double points) and a vice-captain (1.5 times), add up to two super subs, and play the batter, bowler and catches challenges for XP.</div>${mdHub()}`:`<div class="note" style="margin-bottom:12px">Open to everyone. Pick eleven from the two squads before the toss. Once the XIs are named you can make up to ${MCHANGES} free changes before the first ball. Then enter the Rs 50, Rs 100 or Rs 200 games if you want.</div>`}
    <div class="sec"><div class="sech"><h2 style="font-size:20px">Coming up</h2></div>${matchList(FX.filter(f=>!played(f.no)).slice(0,8))}</div>
    <div class="sec"><div class="sech"><h2 style="font-size:20px">Played</h2></div>${matchList(FX.filter(f=>played(f.no)).slice(-6).reverse())}</div>`}
