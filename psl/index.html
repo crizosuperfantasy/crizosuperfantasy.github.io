@@ -1115,6 +1115,18 @@ section.fh .ov{position:absolute;right:-140px;top:-80px;width:520px;height:420px
 .mdlg b{font-weight:800;background:var(--lime);color:#141E23;border-radius:.24em;padding:.08em .22em .14em;transform:rotate(-3deg);display:inline-block}
 .mdlg.sm{font-size:19px}.mdlg.lg{font-size:40px}
 .mdlg.dk{color:#141E23}
+/* Match day promo on the tab */
+.mdpro{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--c1,#141E23) 35%,transparent),transparent 50%,color-mix(in srgb,var(--c2,#141E23) 35%,transparent)),#141E23 url(art/wide.webp) center/cover}
+.mdpro h3{font:800 22px/1.2 Fira!important;margin:14px 0 12px;max-width:34ch;text-wrap:balance}
+.mdfx{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.mdfx span{font:600 13px Fira;color:#e8fff6;background:rgba(20,30,35,.55);border:1px solid rgba(232,255,246,.25);border-radius:99px;padding:6px 11px}
+.mdnx{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(20,30,35,.7);border-radius:16px;padding:12px 14px}
+.mdnx small{display:block;font:600 13px Fira;color:#c9d6d9}
+.mdnx b{display:flex;align-items:center;gap:7px;font:800 19px Fira;margin:3px 0}.mdnx b img{width:24px;height:24px;object-fit:contain}.mdnx em{font-style:normal;color:var(--lime)}
+.mdnx .btn{min-height:46px;padding:0 18px;font-weight:700}
+.mdtv{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:12px 0 4px;border:0;background:#F4F7F6;border-radius:14px;padding:11px 14px;text-align:left;color:var(--iron);cursor:pointer}
+.mdtv b{display:block;font:700 15px Fira}.mdtv small{font:500 13px Fira;color:var(--mute)}
+.mdtv i{font-style:normal;font:700 14px Fira;background:var(--lime);border-radius:99px;padding:7px 12px;flex:none}
 </style></head><body>
 <header class="top" id="top"></header><main id="app"></main><nav class="bnav" id="bnav" aria-label="Sections"></nav><div id="dlg"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1932,18 +1944,24 @@ function dMsub(no,slot){const mt=S.mt[no];const f=fx(no);const xi=started(no)?xi
   return `<h2>Super sub, slot ${slot+1}</h2><p class="mute" style="margin:6px 0 10px">Pick a player outside your eleven. If one of your eleven isn't in the XI at the toss, your super subs come on in slot order and score for you. ${paid?'This slot is paid for, so changing him is free.':`This slot costs <b>Rs ${SUBFEE[slot]}</b> from your wallet.`}</p>
    <div class="plist" style="max-height:52vh;overflow:auto">${pool.map(p=>`<div class="pr"><span class="ph">${pic(p)}</span><span class="nm"><b>${esc(p.name)}</b><small>${esc(shortT(p.team))}, ${RN[p.role][1].toLowerCase()}, ${m(p.price)}</small></span><span class="pz"></span><button class="ad" data-a="msubset" data-id="${p.id}" aria-label="Make ${esc(p.name)} super sub">+</button></div>`).join('')}</div>
    <div class="acts"><button class="btn" data-a="close">Cancel</button></div>`}
+function mdPromo(){const f=FX.find(x=>!played(x.no));const w=f?when(f).split(', '):[];const mt=f&&S.mt[f.no];
+  return `<section class="mdpro" ${f?`style="--c1:${T[f.h].c1};--c2:${T[f.a].c1}"`:''}><span class="mdlg lg" aria-label="Match day">Match<b>Day</b></span>
+   <h3>A game for every match. Pick eleven, name your captain, win the night.</h3>
+   <div class="mdfx"><span>Captain scores double</span><span>Vice-captain 1.5 times</span><span>Super subs</span><span>Free to play</span></div>
+   ${f?`<div class="mdnx"><div><small>Next up, match ${f.no}</small><b><img src="${kit(f.h)}" alt="">${esc(shortT(f.h))} <em>v</em> ${esc(shortT(f.a))}<img src="${kit(f.a)}" alt=""></b><small>${esc(w[0]||'')}, ${esc((w[1]||'').replace(' PKT',''))}</small></div><button class="btn pri" data-a="mopen" data-no="${f.no}">${mt&&mt.saved?'Your XI is in ›':'Build your XI ›'}</button></div>`:''}</section>`}
 function mdHub(){const x=xpTotal(),L=lvl(x);const day=dayKey();const tv=(S.triv||{})[day];const qn=5;
-  return `<div class="mdh"><section class="mdt"><div><small>Daily trivia</small><h3>${tv&&tv.ans.length>=qn?`${tv.ok} out of ${qn} today`:'Five questions, 20 XP each'}</h3><p>${tv&&tv.ans.length>=qn?'New questions tomorrow.':'About the players and teams in this PSL.'}</p></div><button class="mdp" data-a="triv" aria-label="Play daily trivia">${tv&&tv.ans.length>=qn?'✓':'▶'}</button></section>
+  const tdone=tv&&tv.ans.length>=qn;
+  return `<div class="mdh">${D.theme==='pl'?'':`<section class="mdt"><div><small>Daily trivia</small><h3>${tdone?`${tv.ok} out of ${qn} today`:'Five questions, 20 XP each'}</h3><p>${tdone?'New questions tomorrow.':'About the players and teams in this PSL.'}</p></div><button class="mdp" data-a="triv" aria-label="Play daily trivia">${tdone?'✓':'▶'}</button></section>`}
    <section class="mdr"><div class="mdl"><b>Level ${L.n}</b><span>${fmt(x)} XP</span></div><div class="mdbar"><i style="width:${L.into/5}%"></i></div><small>${500-L.into} XP to level ${L.n+1}</small>
-   <div class="bdg">${badges().map(([t,d,on])=>`<span class="${on?'on':''}" title="${esc(d)}"><i>${on?'★':'☆'}</i>${esc(t)}</span>`).join('')}</div></section></div>`}
+   ${D.theme==='pl'?`<button class="mdtv" data-a="triv"><span><b>Daily trivia</b><small>${tdone?`${tv.ok} out of ${qn} today. New questions tomorrow.`:'Five questions, 20 XP each'}</small></span><i>${tdone?'✓':'Play ›'}</i></button>`:''}<div class="bdg">${badges().map(([t,d,on])=>`<span class="${on?'on':''}" title="${esc(d)}"><i>${on?'★':'☆'}</i>${esc(t)}</span>`).join('')}</div></section></div>`}
 function mdExtras(no,mt,done){const subs=mt.subs||[null,null];const c=chOf(no);const lockd=done||inPlay(no);const ln=done?mtLine(no,mt):null;
   const slot=i=>{const id=subs[i];const on=ln&&ln.find(l=>l.id===id&&l.for);return `<div class="sbs"><small>Slot ${i+1}${(mt.subPaid||[])[i]?'':`, Rs ${SUBFEE[i]}`}</small>${id?`<span class="sbp"><span class="hta">${photo(P[id])?`<img src="${photo(P[id])}" alt="">`:`<img class="k" src="${kit(P[id].team)}" alt="">`}</span><span><b>${esc(P[id].name)}</b><small>${on?`Came on for ${esc(sur(P[on.for].name))}`:`${esc(shortT(P[id].team))}, ${RN[P[id].role][1].toLowerCase()}`}</small></span></span>`:'<span class="mute">Empty</span>'}${lockd||!mt.ids.length?'':`<button class="btn sm" data-a="msub" data-v="${i}">${id?'Change':'Choose'}</button>`}</div>`};
   const card=k=>{const C=CHAL[k],pk=c[k]||[],xp=chXP(no,k);return `<button class="chl" data-a="chopen" data-v="${k}" ${lockd?'disabled':''}><span class="chli">${{bat:'🏏',bowl:'🎯',ct:'🧤'}[k]}</span><span class="chln"><b>${C.t}</b><small>${pk.length?pk.map(id=>esc(sur(P[id].name))).join(', '):C.d}</small></span><span class="chlx">${xp!=null?`${fmt(xp)}<small>XP</small>`:pk.length?`${pk.length}/${C.n}`:'›'}</span></button>`};
   return `<div class="sec"><div class="sech"><h2 style="font-size:20px">Super subs</h2><span class="mute">Up to two</span></div><p class="mute" style="margin:-4px 2px 10px">Nominate players outside your eleven. If one of your eleven isn't in the XI at the toss, a super sub comes on in his place and scores for you.</p>${slot(0)}${slot(1)}</div>
   <div class="sec"><div class="sech"><h2 style="font-size:20px">Challenges</h2><span class="mute">Earn XP</span></div>${Object.keys(CHAL).map(card).join('')}</div>`}
 function vMatch(){const no=V.mno;if(!no){
-   return `${D.theme==='pl'?`<div class="mdhero"><span class="mdlg lg" aria-label="Match day">Match<b>Day</b></span><p>A game for every match. Pick eleven, name your captain, win the night.</p></div>`:`<div class="sech"><h2>Match day</h2><span class="mute">A game for every match</span></div>`}
-   ${HMD?`<div class="note" style="margin-bottom:12px">${D.theme==='pl'?'How it works: build':'A game for every match. Build'} an eleven from the two squads for Rs 100m, pick a captain (double points) and a vice-captain (1.5 times), add up to two super subs, and play the batter, bowler and catches challenges for XP.</div>${mdHub()}`:`<div class="note" style="margin-bottom:12px">Open to everyone. Pick eleven from the two squads before the toss. Once the XIs are named you can make up to ${MCHANGES} free changes before the first ball. Then enter the Rs 50, Rs 100 or Rs 200 games if you want.</div>`}
+   return `${D.theme==='pl'?mdPromo():`<div class="sech"><h2>Match day</h2><span class="mute">A game for every match</span></div>`}
+   ${HMD?`${D.theme==='pl'?'':`<div class="note" style="margin-bottom:12px">A game for every match. Build an eleven from the two squads for Rs 100m, pick a captain (double points) and a vice-captain (1.5 times), add up to two super subs, and play the batter, bowler and catches challenges for XP.</div>`}${mdHub()}`:`<div class="note" style="margin-bottom:12px">Open to everyone. Pick eleven from the two squads before the toss. Once the XIs are named you can make up to ${MCHANGES} free changes before the first ball. Then enter the Rs 50, Rs 100 or Rs 200 games if you want.</div>`}
    <div class="sec"><div class="sech"><h2 style="font-size:20px">Coming up</h2></div>${matchList(FX.filter(f=>!played(f.no)).slice(0,8))}</div>
    <div class="sec"><div class="sech"><h2 style="font-size:20px">Played</h2></div>${matchList(FX.filter(f=>played(f.no)).slice(-6).reverse())}</div>`}
   const f=fx(no),tossed=started(no),done=played(no);const mt=S.mt[no]||{ids:[],c:null};const xi=tossed?xiOf(no):null;
